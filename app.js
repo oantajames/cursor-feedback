@@ -306,7 +306,9 @@ function getTotalLiveChanges(phases) {
 function renderTaskList() {
   const useDefaultTask = state.mode === "empty" || state.mode === "prompting";
   const task = useDefaultTask ? DEFAULT_TASK : ACTIVE_TASK;
-  const [plus, minus] = task.delta.split(" ");
+  const liveChanges = getTotalLiveChanges(state.phases);
+  const plus = useDefaultTask ? "—" : `+${liveChanges.plus}`;
+  const minus = useDefaultTask ? "—" : `-${liveChanges.minus}`;
   const root = document.getElementById("task-list");
   root.innerHTML = `
     <article class="task-card">
