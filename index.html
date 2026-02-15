@@ -19,12 +19,36 @@
             </svg>
             <span>Cursor Feedback</span>
           </div>
-          <div class="studio-header__center">Cursor-Feedback-Plan-Progress</div>
-          <div class="studio-header__right" id="session-status-label">Plan</div>
+          <div class="studio-header__center" id="header-thread-title">New implementation request</div>
+          <div class="studio-header__right">
+            <span id="session-status-label">Plan</span>
+          </div>
         </header>
 
+        <nav class="mobile-subbar doc-tabs is-hidden" id="mobile-subbar" aria-label="Mobile content tabs">
+          <button
+            type="button"
+            id="mobile-left-toggle"
+            class="mobile-left-tab"
+            aria-controls="mobile-left-pane"
+            aria-expanded="false"
+            aria-label="Open tasks panel"
+            title="Tasks"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16"></path>
+              <path d="M4 12h16"></path>
+              <path d="M4 17h16"></path>
+            </svg>
+          </button>
+          <button type="button" class="doc-tab doc-tab--active" data-tab="chat" aria-selected="true">Chat</button>
+          <button type="button" class="doc-tab" data-tab="plan" aria-selected="false">Plan</button>
+          <button type="button" class="doc-tab" data-tab="progress" aria-selected="false">Progress</button>
+        </nav>
+
         <div class="studio-body">
-          <aside class="pane pane--left">
+          <button type="button" class="mobile-left-backdrop" id="mobile-left-backdrop" aria-label="Close tasks menu"></button>
+          <aside class="pane pane--left" id="mobile-left-pane">
             <div class="left-toolbar">
               <input type="search" class="search-input" placeholder="Search agents" aria-label="Search agents" />
               <button type="button" class="new-agent-btn">New Agent</button>
@@ -49,7 +73,11 @@
                       </svg>
                     </span>
                     <span>Grind</span>
-                    <span class="mode-chip__caret">⌄</span>
+                    <span class="mode-chip__caret" aria-hidden="true">
+                      <svg viewBox="0 0 10 10">
+                        <path d="M2 3.5L5 6.5L8 3.5"></path>
+                      </svg>
+                    </span>
                   </button>
                 </div>
                 <div class="thread-tools">

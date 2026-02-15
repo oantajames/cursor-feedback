@@ -216,6 +216,8 @@ const state = {
   mode: "empty", // empty | prompting | thinking | agentTyping | idle | building | done
   activeTab: "progress",
   rightPaneVisible: false,
+  mobileView: "chat", // chat | plan | progress
+  mobileLeftPaneOpen: false,
   phases: createPhaseState(),
   currentPhaseIndex: -1,
   buildStartedAt: null,
@@ -271,6 +273,16 @@ function formatDuration(ms) {
     return `${minutes}m ${seconds}s`;
   }
   return `${seconds}s`;
+}
+
+function isMobileViewport() {
+  return window.matchMedia("(max-width: 1200px)").matches;
+}
+
+function scrollThreadToBottom(behavior = "auto") {
+  const stream = document.getElementById("thread-stream");
+  if (!stream) return;
+  stream.scrollTo({ top: stream.scrollHeight, behavior });
 }
 
 function getPhaseProgressRatio(phase) {
@@ -329,12 +341,16 @@ function renderTaskList() {
 
 function renderHeaderStatus() {
   const status = document.getElementById("session-status-label");
+  const headerTitle = document.getElementById("header-thread-title");
   const title = document.getElementById("thread-title");
   const subtitle = document.getElementById("thread-subtitle");
 
   const useDefaultThreadMeta = state.mode === "empty" || state.mode === "prompting";
   title.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_TITLE : ACTIVE_THREAD_TITLE;
   subtitle.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_SUBTITLE : ACTIVE_THREAD_SUBTITLE;
+  if (headerTitle) {
+    headerTitle.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_TITLE : ACTIVE_THREAD_TITLE;
+  }
 
   switch (state.mode) {
     case "empty":
@@ -484,6 +500,9 @@ function revealNextPhase() {
     if (!state.revealComplete) {
       state.revealComplete = true;
       renderAll();
+      if (isMobileViewport()) {
+        requestAnimationFrame(() => scrollThreadToBottom("smooth"));
+      }
     }
     return;
   }
@@ -492,6 +511,9 @@ function revealNextPhase() {
   item.classList.remove("phase-item--reveal-hidden");
   item.classList.add("phase-item--reveal");
   state.revealIndex += 1;
+  if (isMobileViewport()) {
+    requestAnimationFrame(() => scrollThreadToBottom("smooth"));
+  }
 
   if (hiddenItems.length > 1) {
     state.revealTimerId = setTimeout(revealNextPhase, PHASE_REVEAL_GAP_MS);
@@ -675,6 +697,7 @@ function renderRightPlan() {
 
 function highlightRightPlanPhase(phaseIndex) {
   state.activeTab = "plan";
+  if (isMobileViewport() && state.rightPaneVisible) state.mobileView = "plan";
   renderTabsAndPanels();
   const panel = document.getElementById("right-plan-panel");
   const target = panel.querySelector(`[data-plan-phase-index="${phaseIndex}"]`);
@@ -817,16 +840,56 @@ function renderRightProgress() {
 function renderTabsAndPanels() {
   const studioBody = document.querySelector(".studio-body");
   const rightPane = document.querySelector(".pane--right");
-  if (studioBody) studioBody.classList.toggle("has-right-pane", state.rightPaneVisible);
-  if (rightPane) rightPane.setAttribute("aria-hidden", state.rightPaneVisible ? "false" : "true");
+  const leftPane = document.querySelector(".pane--left");
+  const mobileSubbar = document.getElementById("mobile-subbar");
+  const leftToggle = document.getElementById("mobile-left-toggle");
+  const leftBackdrop = document.getElementById("mobile-left-backdrop");
+  const isMobile = isMobileViewport();
+  const showDesktopPane = state.rightPaneVisible && !isMobile;
+
+  if (isMobile && !state.rightPaneVisible && state.mobileView !== "chat") {
+    state.mobileView = "chat";
+  }
+
+  if (isMobile && state.mobileView !== "chat" && state.mobileView !== "plan" && state.mobileView !== "progress") {
+    state.mobileView = "chat";
+  }
+
+  const showMobilePlanPanel = isMobile && state.rightPaneVisible && (state.mobileView === "plan" || state.mobileView === "progress");
+  const showMobileChatPanel = !isMobile || state.mobileView === "chat";
+  const mobilePanelTab = state.mobileView === "plan" || state.mobileView === "progress" ? state.mobileView : state.activeTab;
+  const effectivePanelTab = isMobile ? mobilePanelTab : state.activeTab;
+
+  if (studioBody) {
+    studioBody.classList.toggle("has-right-pane", showDesktopPane);
+    studioBody.classList.toggle("mobile-view-chat", isMobile && state.mobileView === "chat");
+    studioBody.classList.toggle("mobile-view-plan", isMobile && state.mobileView === "plan");
+    studioBody.classList.toggle("mobile-view-progress", isMobile && state.mobileView === "progress");
+    studioBody.classList.toggle("mobile-left-open", isMobile && state.mobileLeftPaneOpen);
+  }
+  if (rightPane) rightPane.setAttribute("aria-hidden", showDesktopPane || showMobilePlanPanel ? "false" : "true");
+  if (mobileSubbar) mobileSubbar.classList.toggle("is-hidden", !isMobile);
+  if (leftToggle) leftToggle.setAttribute("aria-expanded", isMobile && state.mobileLeftPaneOpen ? "true" : "false");
+  if (leftBackdrop) leftBackdrop.classList.toggle("is-active", isMobile && state.mobileLeftPaneOpen);
+  if (leftPane) leftPane.setAttribute("aria-hidden", isMobile && !state.mobileLeftPaneOpen ? "true" : "false");
 
   document.querySelectorAll(".doc-tab").forEach((tab) => {
-    const selected = tab.dataset.tab === state.activeTab;
+    const inMobileSubbar = tab.closest("#mobile-subbar") !== null;
+    const selected = inMobileSubbar && isMobile ? tab.dataset.tab === state.mobileView : tab.dataset.tab === effectivePanelTab;
+    if (inMobileSubbar) {
+      const disabled = (tab.dataset.tab === "plan" || tab.dataset.tab === "progress") && !state.rightPaneVisible;
+      tab.disabled = disabled;
+    }
     tab.classList.toggle("doc-tab--active", selected);
     tab.setAttribute("aria-selected", selected ? "true" : "false");
   });
-  document.getElementById("right-plan-panel").classList.toggle("is-hidden", state.activeTab !== "plan");
-  document.getElementById("right-progress-panel").classList.toggle("is-hidden", state.activeTab !== "progress");
+
+  const centerPane = document.querySelector(".pane--center");
+  if (centerPane) centerPane.classList.toggle("is-hidden", isMobile && !showMobileChatPanel);
+  if (rightPane) rightPane.classList.toggle("is-hidden", isMobile && !showMobilePlanPanel);
+
+  document.getElementById("right-plan-panel").classList.toggle("is-hidden", effectivePanelTab !== "plan");
+  document.getElementById("right-progress-panel").classList.toggle("is-hidden", effectivePanelTab !== "progress");
 }
 
 /* ---- Render all ---- */
@@ -931,6 +994,8 @@ function resetBuildState() {
   state.mode = "idle";
   state.activeTab = "progress";
   state.rightPaneVisible = true;
+  state.mobileView = "chat";
+  state.mobileLeftPaneOpen = false;
   state.phases = createPhaseState();
   state.currentPhaseIndex = -1;
   state.buildStartedAt = null;
@@ -955,6 +1020,7 @@ function startBuild() {
   state.revealComplete = true;
   state.mode = "building";
   state.activeTab = "progress";
+  if (isMobileViewport()) state.mobileView = "progress";
   state.buildStartedAt = Date.now();
   pushBuildLine("git", '$ agent -p "Implement login flow in four phases"');
   setActivePhase(0);
@@ -1042,6 +1108,8 @@ function startAnimatedFlow() {
   state.mode = "empty";
   state.activeTab = "progress";
   state.rightPaneVisible = false;
+  state.mobileView = "chat";
+  state.mobileLeftPaneOpen = false;
   state.revealComplete = false;
   renderAll();
   setTimeout(startPrompting, 800);
@@ -1051,6 +1119,15 @@ function startAnimatedFlow() {
 
 function bindEvents() {
   const threadStream = document.getElementById("thread-stream");
+  const mobileLeftToggle = document.getElementById("mobile-left-toggle");
+  const mobileLeftBackdrop = document.getElementById("mobile-left-backdrop");
+
+  function closeMobileLeftPane() {
+    if (!state.mobileLeftPaneOpen) return;
+    state.mobileLeftPaneOpen = false;
+    renderTabsAndPanels();
+  }
+
   threadStream.addEventListener("click", (event) => {
     if (!(event.target instanceof HTMLElement)) return;
     if (event.target.id === "build-button-inline") {
@@ -1065,9 +1142,40 @@ function bindEvents() {
 
   document.querySelectorAll(".doc-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      state.activeTab = tab.dataset.tab;
+      if (tab.disabled) return;
+      if (isMobileViewport()) {
+        state.mobileView = tab.dataset.tab;
+        if (tab.dataset.tab === "plan" || tab.dataset.tab === "progress") {
+          state.activeTab = tab.dataset.tab;
+        }
+      } else {
+        state.activeTab = tab.dataset.tab;
+      }
       renderTabsAndPanels();
     });
+  });
+
+  if (mobileLeftToggle) {
+    mobileLeftToggle.addEventListener("click", () => {
+      state.mobileLeftPaneOpen = !state.mobileLeftPaneOpen;
+      renderTabsAndPanels();
+    });
+  }
+
+  if (mobileLeftBackdrop) {
+    mobileLeftBackdrop.addEventListener("click", closeMobileLeftPane);
+  }
+
+  window.addEventListener("resize", () => {
+    if (!isMobileViewport()) {
+      if (state.mobileLeftPaneOpen) state.mobileLeftPaneOpen = false;
+      if (state.activeTab === "chat") state.activeTab = "progress";
+    }
+    renderTabsAndPanels();
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMobileLeftPane();
   });
 
   document.querySelector(".thread-composer").addEventListener("submit", (e) => e.preventDefault());
