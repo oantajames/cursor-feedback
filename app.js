@@ -1,3 +1,26 @@
+/* ===================================================================
+   Cursor Feedback — Animated Plan-to-Build Demo
+   States: empty → prompting → thinking → idle → building → done
+   =================================================================== */
+
+const PROMPT_TEXT =
+  "Build a complete login and registration flow with Firebase email auth, form validation, error handling, and session routing. Match the existing dark UI design system.";
+
+const AGENT_RESPONSE_TEXT =
+  "I reviewed the codebase and prepared a comprehensive implementation plan. The solution covers Firebase email/password auth, full form validation with error states, session-aware routing, and a polished login/register experience that matches your dark UI design system.";
+
+const DEFAULT_THREAD_TITLE = "New implementation request";
+const DEFAULT_THREAD_SUBTITLE = "Waiting for your prompt";
+const ACTIVE_THREAD_TITLE = "Login registration onboarding";
+const ACTIVE_THREAD_SUBTITLE = "Codex 5.3 High performance";
+
+const TYPEWRITER_SPEED_MS = 28;
+const AGENT_TYPE_SPEED_MS = 12;
+const THINKING_DURATION_MS = 2200;
+const PHASE_REVEAL_GAP_MS = 400;
+const PLAN_HIGHLIGHT_DURATION_MS = 2200;
+const RIGHT_PANE_REVEAL_DELAY_MS = 220;
+
 const tasks = [
   {
     title: "Login registration onboarding",
@@ -14,7 +37,11 @@ const phaseBlueprint = [
     description: "Create routes, auth layout, and form containers.",
     eta: "2m",
     changes: { plus: 34, minus: 8 },
-    subtasks: ["Scaffold auth routes", "Create login/register pages", "Verify lint baseline"],
+    subtasks: [
+      "Add missing dependencies",
+      "Create feature modules",
+      "Dependency injection update",
+    ],
     durationMs: 7000,
     logs: [
       { kind: "phase", text: "Planning auth skeleton..." },
@@ -30,7 +57,10 @@ const phaseBlueprint = [
     description: "Implement fields, validators, and form errors.",
     eta: "3m",
     changes: { plus: 28, minus: 6 },
-    subtasks: ["Add form schema", "Wire field validation", "Handle loading + errors"],
+    subtasks: [
+      "Build login/register screens and validation",
+      "Auth state handling and guards",
+    ],
     durationMs: 8000,
     logs: [
       { kind: "phase", text: "Implementing login form..." },
@@ -46,7 +76,10 @@ const phaseBlueprint = [
     description: "Add register form, submit handling, and transitions.",
     eta: "3m",
     changes: { plus: 41, minus: 11 },
-    subtasks: ["Create register form", "Connect submit handler", "Link success to login"],
+    subtasks: [
+      "Implement onboarding screens in required order",
+      "Persist step progress and resume on relaunch",
+    ],
     durationMs: 8000,
     logs: [
       { kind: "phase", text: "Implementing register flow..." },
@@ -62,7 +95,11 @@ const phaseBlueprint = [
     description: "Run checks, summarize changes, and finalize output.",
     eta: "2m",
     changes: { plus: 17, minus: 4 },
-    subtasks: ["Run lint/tests", "Update docs", "Prepare final summary"],
+    subtasks: [
+      "Lint/tests pass",
+      "Plan and progress artifacts documented",
+      "Final UX polish and regression pass",
+    ],
     durationMs: 6000,
     logs: [
       { kind: "phase", text: "Running final checks..." },
@@ -168,9 +205,12 @@ const planDocument = {
   ],
 };
 
+/* ---- State ---- */
+
 const state = {
-  mode: "idle",
-  activeTab: "plan",
+  mode: "empty", // empty | prompting | thinking | agentTyping | idle | building | done
+  activeTab: "progress",
+  rightPaneVisible: false,
   phases: createPhaseState(),
   currentPhaseIndex: -1,
   buildStartedAt: null,
@@ -180,9 +220,19 @@ const state = {
   tickerId: null,
   lineTickerId: null,
   phaseTimerId: null,
+  // Animated-flow specific
+  promptIndex: 0,
+  promptTimerId: null,
+  thinkingTimerId: null,
+  agentTypeIndex: 0,
+  agentTypeTimerId: null,
+  revealIndex: 0,
+  revealTimerId: null,
+  revealComplete: false,
+  rightPaneTimerId: null,
 };
 
-const PLAN_HIGHLIGHT_DURATION_MS = 2200;
+/* ---- Helpers ---- */
 
 function createPhaseState() {
   return phaseBlueprint.map((phase) => ({
@@ -219,12 +269,8 @@ function formatDuration(ms) {
 }
 
 function getPhaseProgressRatio(phase) {
-  if (phase.status === "done") {
-    return 1;
-  }
-  if (phase.status !== "active") {
-    return 0;
-  }
+  if (phase.status === "done") return 1;
+  if (phase.status !== "active") return 0;
   const byLogs = phase.logs.length > 0 ? phase.lineIndex / phase.logs.length : 0;
   const byTime = phase.durationMs > 0 ? phase.elapsedMs / phase.durationMs : 0;
   return Math.max(0, Math.min(1, Math.max(byLogs, byTime * 0.7)));
@@ -241,14 +287,16 @@ function getPhaseLiveChanges(phase) {
 function getTotalLiveChanges(phases) {
   return phases.reduce(
     (acc, phase) => {
-      const changes = getPhaseLiveChanges(phase);
-      acc.plus += changes.plus;
-      acc.minus += changes.minus;
+      const c = getPhaseLiveChanges(phase);
+      acc.plus += c.plus;
+      acc.minus += c.minus;
       return acc;
     },
     { plus: 0, minus: 0 }
   );
 }
+
+/* ---- Static renders ---- */
 
 function renderTaskList() {
   const root = document.getElementById("task-list");
@@ -271,73 +319,135 @@ function renderTaskList() {
     .join("");
 }
 
-function phaseItemMarkup(phase, index, showElapsed, interactive = false) {
-  const statusClass =
-    phase.status === "done"
-      ? "phase-item phase-item--done"
-      : phase.status === "active"
-        ? "phase-item phase-item--active"
-        : "phase-item";
+/* ---- Header + status ---- */
 
-  const showMetrics = phase.status !== "pending";
-  const changes = getPhaseLiveChanges(phase);
-  const interactiveClass = interactive ? " phase-item--clickable" : "";
-  const phaseIndexAttr = interactive ? ` data-phase-index="${index}"` : "";
+function renderHeaderStatus() {
+  const status = document.getElementById("session-status-label");
+  const title = document.getElementById("thread-title");
+  const subtitle = document.getElementById("thread-subtitle");
 
-  return `
-    <li class="${statusClass}${interactiveClass}"${phaseIndexAttr}>
-      <span class="phase-item__index">${phase.status === "done" ? "✓" : index + 1}</span>
-      <span>
-        <div class="phase-item__title">${phase.title}</div>
-        <div class="phase-item__desc">${phase.description}</div>
-      </span>
-      <span class="phase-item__meta-wrap">
-        ${
-          showMetrics
-            ? `<span class="phase-item__changes progress-diff-badge"><span class="progress-diff-plus">+${changes.plus}</span><span class="progress-diff-minus">-${changes.minus}</span></span>`
-            : ""
-        }
-        ${showMetrics ? `<span class="phase-item__eta">${formatDuration(phase.elapsedMs)}</span>` : ""}
-      </span>
-    </li>
+  const useDefaultThreadMeta = state.mode === "empty" || state.mode === "prompting";
+  title.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_TITLE : ACTIVE_THREAD_TITLE;
+  subtitle.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_SUBTITLE : ACTIVE_THREAD_SUBTITLE;
+
+  switch (state.mode) {
+    case "empty":
+      status.textContent = "";
+      title.classList.remove("is-hidden");
+      subtitle.classList.remove("is-hidden");
+      break;
+    case "prompting":
+      status.textContent = "";
+      title.classList.remove("is-hidden");
+      subtitle.classList.remove("is-hidden");
+      break;
+    case "thinking":
+    case "agentTyping":
+      status.textContent = "Thinking";
+      break;
+    case "idle":
+      status.textContent = "Plan";
+      break;
+    case "building":
+      status.textContent = "Building";
+      break;
+    case "done":
+      status.textContent = "Completed";
+      break;
+  }
+}
+
+/* ---- Center panel rendering ---- */
+
+function renderCenterEmpty() {
+  const root = document.getElementById("thread-stream");
+  root.innerHTML = "";
+  root.removeAttribute("data-center-mounted");
+}
+
+function renderCenterPrompting() {
+  // Typing happens directly in the textarea — nothing in the stream yet.
+  const root = document.getElementById("thread-stream");
+  root.innerHTML = "";
+  root.removeAttribute("data-center-mounted");
+  const textarea = document.querySelector(".thread-composer textarea");
+  if (textarea) {
+    textarea.value = PROMPT_TEXT.slice(0, state.promptIndex);
+  }
+}
+
+function renderCenterThinking() {
+  // Show the sent message as a chat bubble + shimmer "Planning next moves" status.
+  const root = document.getElementById("thread-stream");
+  root.innerHTML = `
+    <div class="stream-bubble stream-bubble--user">
+      ${escapeHtml(PROMPT_TEXT)}
+    </div>
+    <div class="thinking-indicator">
+      <span class="shimmer-text">Planning next moves</span>
+    </div>
+  `;
+  // Clear the textarea (message was "sent").
+  const textarea = document.querySelector(".thread-composer textarea");
+  if (textarea) textarea.value = "";
+}
+
+function renderCenterAgentTyping() {
+  const root = document.getElementById("thread-stream");
+  const visibleText = escapeHtml(AGENT_RESPONSE_TEXT.slice(0, state.agentTypeIndex));
+  root.innerHTML = `
+    <div class="stream-bubble stream-bubble--user">
+      ${escapeHtml(PROMPT_TEXT)}
+    </div>
+    <div class="stream-bubble stream-bubble--agent">
+      <span>${visibleText}</span><span class="typewriter-caret"></span>
+    </div>
   `;
 }
 
-function mountCenterOnce() {
+function mountCenterPlan() {
   const root = document.getElementById("thread-stream");
-  if (root.dataset.centerMounted === "true") {
-    return;
-  }
+  if (root.dataset.centerMounted === "true") return;
+
   const template = document.getElementById("center-plan-template");
   const fragment = template.content.cloneNode(true);
 
-  const centerSummary = fragment.querySelector("#center-plan-summary");
-  centerSummary.textContent = planDocument.summary;
+  // Keep the user prompt bubble and agent response above the plan card.
+  const promptBubble = document.createElement("div");
+  promptBubble.className = "stream-bubble stream-bubble--user";
+  promptBubble.textContent = PROMPT_TEXT;
 
-  const centerPhaseList = fragment.querySelector("#center-phase-list");
-  centerPhaseList.innerHTML = state.phases
+  const agentBubble = document.createElement("div");
+  agentBubble.className = "stream-bubble stream-bubble--agent";
+  agentBubble.textContent = AGENT_RESPONSE_TEXT;
+
+  const summary = fragment.querySelector("#center-plan-summary");
+  summary.textContent = planDocument.summary;
+
+  const phaseList = fragment.querySelector("#center-phase-list");
+  phaseList.innerHTML = state.phases
     .map(
       (phase, index) => `
-        <li class="phase-item phase-item--clickable" data-center-phase="${index}">
-          <span class="phase-item__index" data-cnode>${index + 1}</span>
-          <span>
-            <div class="phase-item__title">${phase.title}</div>
-            <div class="phase-item__desc">${phase.description}</div>
+      <li class="phase-item phase-item--clickable phase-item--reveal-hidden" data-center-phase="${index}" data-phase-index="${index}">
+        <span class="phase-item__index" data-cnode>${index + 1}</span>
+        <span>
+          <div class="phase-item__title">${phase.title}</div>
+          <div class="phase-item__desc">${phase.description}</div>
+        </span>
+        <span class="phase-item__meta-wrap">
+          <span class="phase-item__changes progress-diff-badge is-hidden" data-cdiff>
+            <span class="progress-diff-plus" data-cplus></span>
+            <span class="progress-diff-minus" data-cminus></span>
           </span>
-          <span class="phase-item__meta-wrap">
-            <span class="phase-item__changes progress-diff-badge is-hidden" data-cdiff>
-              <span class="progress-diff-plus" data-cplus></span>
-              <span class="progress-diff-minus" data-cminus></span>
-            </span>
-            <span class="phase-item__eta" data-ceta></span>
-          </span>
-        </li>
-      `
+          <span class="phase-item__eta" data-ceta></span>
+        </span>
+      </li>
+    `
     )
     .join("")
     .concat(
       `
-      <li class="phase-item phase-item--summary-card" data-center-summary>
+      <li class="phase-item phase-item--summary-card phase-item--reveal-hidden" data-center-summary>
         <span class="phase-item__index" data-csnode>5</span>
         <span>
           <div class="phase-item__title">Implementation complete</div>
@@ -355,31 +465,58 @@ function mountCenterOnce() {
     );
 
   root.innerHTML = "";
+  root.appendChild(promptBubble);
+  root.appendChild(agentBubble);
   root.appendChild(fragment);
   root.dataset.centerMounted = "true";
 }
 
-function renderCenter() {
+function revealNextPhase() {
   const root = document.getElementById("thread-stream");
-  mountCenterOnce();
+  const hiddenItems = root.querySelectorAll(".phase-item--reveal-hidden");
+  if (hiddenItems.length === 0) {
+    if (!state.revealComplete) {
+      state.revealComplete = true;
+      renderAll();
+    }
+    return;
+  }
 
-  // Update each phase row in place.
+  const item = hiddenItems[0];
+  item.classList.remove("phase-item--reveal-hidden");
+  item.classList.add("phase-item--reveal");
+  state.revealIndex += 1;
+
+  if (hiddenItems.length > 1) {
+    state.revealTimerId = setTimeout(revealNextPhase, PHASE_REVEAL_GAP_MS);
+  } else {
+    // All revealed — mark complete and show build button.
+    state.revealComplete = true;
+    renderAll();
+  }
+}
+
+function updateCenterInPlace() {
+  const root = document.getElementById("thread-stream");
+  if (root.dataset.centerMounted !== "true") return;
+
   state.phases.forEach((phase, index) => {
     const row = root.querySelector(`[data-center-phase="${index}"]`);
-    if (!row) {
-      return;
-    }
+    if (!row) return;
     const showMetrics = phase.status !== "pending";
     const changes = getPhaseLiveChanges(phase);
 
-    row.className =
-      phase.status === "done"
-        ? "phase-item phase-item--done phase-item--clickable"
-        : phase.status === "active"
-          ? "phase-item phase-item--active phase-item--clickable"
-          : "phase-item phase-item--clickable";
+    // Ensure all phases are visible (remove leftover reveal-hidden).
+    row.classList.remove("phase-item--reveal-hidden");
+    if (!row.classList.contains("phase-item--reveal")) {
+      row.classList.add("phase-item--reveal");
+    }
+
+    const classes = ["phase-item", "phase-item--clickable", "phase-item--reveal"];
+    if (phase.status === "done") classes.push("phase-item--done");
+    if (phase.status === "active") classes.push("phase-item--active");
+    row.className = classes.join(" ");
     row.dataset.phaseIndex = `${index}`;
-    row.dataset.centerPhase = `${index}`;
 
     row.querySelector("[data-cnode]").textContent = phase.status === "done" ? "✓" : `${index + 1}`;
     const diff = row.querySelector("[data-cdiff]");
@@ -389,73 +526,109 @@ function renderCenter() {
     row.querySelector("[data-ceta]").textContent = showMetrics ? formatDuration(phase.elapsedMs) : "";
   });
 
-  // Update summary card.
+  // Summary card — ensure it's visible (remove reveal-hidden if leftover).
   const totalChanges = getTotalLiveChanges(state.phases);
   const totalRuntime = formatDuration(state.runtimeMs);
   const completionState =
     state.mode === "done" ? "Completed" : state.mode === "building" ? "In progress" : "Pending";
 
   const summaryRow = root.querySelector("[data-center-summary]");
-  summaryRow.className =
-    state.mode === "done"
-      ? "phase-item phase-item--done phase-item--summary-card"
-      : "phase-item phase-item--summary-card";
-  summaryRow.querySelector("[data-csnode]").textContent = state.mode === "done" ? "✓" : "5";
-  summaryRow.querySelector("[data-csdesc]").textContent = completionState;
-  const summaryDiff = summaryRow.querySelector("[data-csdiff]");
-  summaryDiff.classList.toggle("is-hidden", state.mode === "idle");
-  summaryRow.querySelector("[data-csplus]").textContent = `+${totalChanges.plus}`;
-  summaryRow.querySelector("[data-csminus]").textContent = `-${totalChanges.minus}`;
-  summaryRow.querySelector("[data-cseta]").textContent = state.mode !== "idle" ? totalRuntime : "";
+  if (summaryRow) {
+    summaryRow.classList.remove("phase-item--reveal-hidden");
+    if (!summaryRow.classList.contains("phase-item--reveal")) {
+      summaryRow.classList.add("phase-item--reveal");
+    }
+    const isComplete = state.mode === "done";
+    summaryRow.classList.toggle("phase-item--done", isComplete);
+    summaryRow.querySelector("[data-csnode]").textContent = isComplete ? "✓" : "5";
+    summaryRow.querySelector("[data-csdesc]").textContent = completionState;
+    const sDiff = summaryRow.querySelector("[data-csdiff]");
+    sDiff.classList.toggle("is-hidden", state.mode === "idle");
+    summaryRow.querySelector("[data-csplus]").textContent = `+${totalChanges.plus}`;
+    summaryRow.querySelector("[data-csminus]").textContent = `-${totalChanges.minus}`;
+    summaryRow.querySelector("[data-cseta]").textContent = state.mode !== "idle" ? totalRuntime : "";
+  }
 
-  // Update build button.
-  const inlineBuildButton = root.querySelector("#build-button-inline");
-  if (inlineBuildButton) {
-    if (state.mode === "idle") {
-      inlineBuildButton.disabled = false;
-      inlineBuildButton.textContent = "Build";
+  // Build button and footer visibility.
+  const footer = root.querySelector(".center-plan-card__footer");
+  const btn = root.querySelector("#build-button-inline");
+  if (btn && footer) {
+    if (state.mode === "idle" && state.revealComplete) {
+      footer.classList.remove("is-hidden");
+      btn.disabled = false;
+      btn.textContent = "Build";
     } else if (state.mode === "building") {
-      inlineBuildButton.disabled = true;
-      inlineBuildButton.textContent = "Building...";
-    } else {
-      inlineBuildButton.disabled = false;
-      inlineBuildButton.textContent = "Build again";
+      footer.classList.add("is-hidden");
+    } else if (state.mode === "done") {
+      footer.classList.remove("is-hidden");
+      btn.disabled = false;
+      btn.textContent = "Build again";
     }
   }
 
-  // Update build stream (only append new lines).
+  // Build stream
   const buildStreamCard = root.querySelector("#center-build-stream");
   const logRoot = root.querySelector("#build-log-lines");
-  if (state.mode === "idle") {
-    buildStreamCard.classList.add("is-hidden");
-    logRoot.innerHTML = "";
-  } else {
-    buildStreamCard.classList.remove("is-hidden");
-    const existingCount = logRoot.children.length;
-    const newLines = state.buildLines.slice(existingCount);
-    newLines.forEach((line) => {
-      const el = document.createElement("div");
-      el.className = `build-log-line build-log-line--${line.kind} build-log-line--new`;
-      el.textContent = line.text;
-      logRoot.appendChild(el);
-    });
-
-    // Remove typing class from previous last line, add to newest.
-    const allLogLines = logRoot.querySelectorAll(".build-log-line");
-    allLogLines.forEach((el) => el.classList.remove("build-log-line--typing"));
-    if (state.mode === "building" && allLogLines.length > 0) {
-      allLogLines[allLogLines.length - 1].classList.add("build-log-line--typing");
+  if (buildStreamCard && logRoot) {
+    if (state.mode === "idle" || state.mode === "empty" || state.mode === "prompting" || state.mode === "thinking") {
+      buildStreamCard.classList.add("is-hidden");
+      logRoot.innerHTML = "";
+    } else {
+      buildStreamCard.classList.remove("is-hidden");
+      const existingCount = logRoot.children.length;
+      state.buildLines.slice(existingCount).forEach((line) => {
+        const el = document.createElement("div");
+        el.className = `build-log-line build-log-line--${line.kind} build-log-line--new`;
+        el.textContent = line.text;
+        logRoot.appendChild(el);
+      });
+      const allLogLines = logRoot.querySelectorAll(".build-log-line");
+      allLogLines.forEach((el) => el.classList.remove("build-log-line--typing"));
+      if (state.mode === "building" && allLogLines.length > 0) {
+        allLogLines[allLogLines.length - 1].classList.add("build-log-line--typing");
+      }
+      logRoot.scrollTop = logRoot.scrollHeight;
+      root.scrollTop = root.scrollHeight;
     }
-
-    logRoot.scrollTop = logRoot.scrollHeight;
-    root.scrollTop = root.scrollHeight;
   }
 }
 
+function renderCenter() {
+  switch (state.mode) {
+    case "empty":
+      renderCenterEmpty();
+      return;
+    case "prompting":
+      renderCenterPrompting();
+      return;
+    case "thinking":
+      renderCenterThinking();
+      return;
+    case "agentTyping":
+      renderCenterAgentTyping();
+      return;
+    default:
+      // idle, building, done — use mounted in-place approach.
+      mountCenterPlan();
+      updateCenterInPlace();
+  }
+}
+
+/* ---- Right plan panel ---- */
+
 function renderRightPlan() {
-  const rightPlanPanel = document.getElementById("right-plan-panel");
-  const planTemplate = document.getElementById("right-plan-template");
-  const fragment = planTemplate.content.cloneNode(true);
+  const panel = document.getElementById("right-plan-panel");
+  // Don't populate until plan is ready.
+  if (state.mode === "empty" || state.mode === "prompting" || state.mode === "thinking" || state.mode === "agentTyping") {
+    panel.innerHTML = '<p class="doc-subtitle" style="padding-top: 0.4rem;">Waiting for plan...</p>';
+    return;
+  }
+
+  // Only render once — plan content is static.
+  if (panel.dataset.planRendered === "true") return;
+
+  const template = document.getElementById("right-plan-template");
+  const fragment = template.content.cloneNode(true);
   fragment.querySelector("#plan-doc-title").textContent = planDocument.title;
   fragment.querySelector("#plan-summary").textContent = planDocument.summary;
   fragment.querySelector("#plan-returning-users").textContent = planDocument.returningUsers;
@@ -477,7 +650,7 @@ function renderRightPlan() {
               <li>
                 ${escapeHtml(task.label)}
                 <ul class="plan-subtasks">
-                  ${task.items.map((subTask) => `<li>${withInlineCodeChips(subTask)}</li>`).join("")}
+                  ${task.items.map((s) => `<li>${withInlineCodeChips(s)}</li>`).join("")}
                 </ul>
               </li>
             `
@@ -489,97 +662,91 @@ function renderRightPlan() {
     )
     .join("");
 
-  rightPlanPanel.innerHTML = "";
-  rightPlanPanel.appendChild(fragment);
+  panel.innerHTML = "";
+  panel.appendChild(fragment);
+  panel.dataset.planRendered = "true";
 }
 
 function highlightRightPlanPhase(phaseIndex) {
   state.activeTab = "plan";
   renderTabsAndPanels();
-
-  const rightPlanPanel = document.getElementById("right-plan-panel");
-  const target = rightPlanPanel.querySelector(`[data-plan-phase-index="${phaseIndex}"]`);
-  if (!target) {
-    return;
-  }
-
+  const panel = document.getElementById("right-plan-panel");
+  const target = panel.querySelector(`[data-plan-phase-index="${phaseIndex}"]`);
+  if (!target) return;
   target.classList.remove("plan-phase--flash");
-  // Reflow so repeated clicks retrigger the animation.
-  // eslint-disable-next-line no-unused-expressions
-  target.offsetWidth;
+  target.offsetWidth; // reflow
   target.classList.add("plan-phase--flash");
   target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-  window.setTimeout(() => {
-    target.classList.remove("plan-phase--flash");
-  }, PLAN_HIGHLIGHT_DURATION_MS);
+  setTimeout(() => target.classList.remove("plan-phase--flash"), PLAN_HIGHLIGHT_DURATION_MS);
 }
+
+/* ---- Right progress panel ---- */
 
 function renderRightProgress() {
   const panel = document.getElementById("right-progress-panel");
   if (!panel.querySelector("[data-progress-mounted='true']")) {
-    const progressTemplate = document.getElementById("right-progress-template");
-    const fragment = progressTemplate.content.cloneNode(true);
+    const template = document.getElementById("right-progress-template");
+    const fragment = template.content.cloneNode(true);
     panel.innerHTML = "";
     panel.appendChild(fragment);
 
-    const timelineInit = panel.querySelector("#progress-phase-list");
-    timelineInit.innerHTML = state.phases
+    const tl = panel.querySelector("#progress-phase-list");
+    tl.innerHTML = state.phases
       .map(
         (phase, index) => `
-          <li class="progress-item" data-phase-index="${index}">
-            <span class="progress-item__node" data-node></span>
-            <div>
-              <div class="progress-item__header">
-                <div class="progress-item__title">${phase.title}</div>
-                <span class="progress-diff-badge" data-diff>
-                  <span class="progress-diff-plus" data-plus></span>
-                  <span class="progress-diff-minus" data-minus></span>
-                </span>
-              </div>
-              <div class="progress-item__meta">
-                <span data-status></span>
-                <span data-time></span>
-              </div>
-              <ul class="progress-subtasks" data-subtasks>
-                ${phase.subtasks
-                  .map(
-                    (subtask) => `
-                      <li class="progress-subtask">
-                        <span class="progress-check" aria-hidden="true" data-subcheck></span>
-                        <span>${escapeHtml(subtask)}</span>
-                      </li>
-                    `
-                  )
-                  .join("")}
-              </ul>
-            </div>
-          </li>
-        `
-      )
-      .join("");
-
-    timelineInit.insertAdjacentHTML(
-      "beforeend",
-      `
-        <li class="progress-item progress-item--summary" data-summary-row>
-          <span class="progress-item__node" data-summary-node>5</span>
+        <li class="progress-item" data-phase-index="${index}">
+          <span class="progress-item__node" data-node></span>
           <div>
             <div class="progress-item__header">
-              <div class="progress-item__title">Plan implemented</div>
-              <span class="progress-diff-badge" data-summary-diff>
-                <span class="progress-diff-plus" data-summary-plus>+0</span>
-                <span class="progress-diff-minus" data-summary-minus>-0</span>
+              <div class="progress-item__title">${phase.title}</div>
+              <span class="progress-diff-badge" data-diff>
+                <span class="progress-diff-plus" data-plus></span>
+                <span class="progress-diff-minus" data-minus></span>
               </span>
             </div>
             <div class="progress-item__meta">
-              <span data-summary-state>Pending</span>
-              <span data-summary-time></span>
+              <span data-status></span>
+              <span data-time></span>
             </div>
-            <div class="progress-item__meta progress-item__meta--secondary" data-summary-elapsed></div>
+            <ul class="progress-subtasks">
+              ${phase.subtasks
+                .map(
+                  (s) => `
+                  <li class="progress-subtask">
+                    <span class="progress-check" aria-hidden="true" data-subcheck></span>
+                    <span>${escapeHtml(s)}</span>
+                  </li>
+                `
+                )
+                .join("")}
+            </ul>
           </div>
         </li>
       `
+      )
+      .join("");
+
+    tl.insertAdjacentHTML(
+      "beforeend",
+      `
+      <li class="progress-item progress-item--summary" data-summary-row>
+        <span class="progress-item__node" data-summary-node>5</span>
+        <div>
+          <div class="progress-item__header">
+            <div class="progress-item__title">Implementation complete</div>
+            <span class="progress-diff-badge" data-summary-diff>
+              <span class="progress-diff-plus" data-summary-plus>+0</span>
+              <span class="progress-diff-minus" data-summary-minus>-0</span>
+            </span>
+          </div>
+          <div class="progress-item__meta">
+            <span data-summary-state>Pending</span>
+            <span data-summary-time></span>
+          </div>
+          <div class="progress-item__meta progress-item__meta--secondary" data-summary-elapsed></div>
+        </div>
+      </li>
+    `
     );
 
     panel.dataset.progressMounted = "true";
@@ -589,128 +756,74 @@ function renderRightProgress() {
   runtimeLabel.textContent =
     state.mode === "idle" ? "Not started yet" : `Running for ${formatDuration(state.runtimeMs)}`;
 
-  const activePhase = state.phases.find((phase) => phase.status === "active");
-  const activePhaseLabel = panel.querySelector("#active-phase-label");
-  activePhaseLabel.textContent = activePhase ? activePhase.title : state.mode === "done" ? "Completed" : "Pending";
+  const activePhase = state.phases.find((p) => p.status === "active");
+  panel.querySelector("#active-phase-label").textContent =
+    activePhase ? activePhase.title : state.mode === "done" ? "Completed" : "Pending";
 
-  const currentStepText = panel.querySelector("#current-step-text");
   const latestLine = state.buildLines.length > 0 ? state.buildLines[state.buildLines.length - 1].text : "";
-  currentStepText.textContent = latestLine || "Waiting to start build...";
+  panel.querySelector("#current-step-text").textContent = latestLine || "Waiting to start build...";
 
   state.phases.forEach((phase, index) => {
-    const row = panel.querySelector(`[data-phase-index="${index}"]`);
-    if (!row) {
-      return;
-    }
+    const row = panel.querySelector(`li[data-phase-index="${index}"]`);
+    if (!row) return;
     row.className =
       phase.status === "done"
         ? "progress-item progress-item--done"
         : phase.status === "active"
           ? "progress-item progress-item--active"
           : "progress-item";
-
-    const node = row.querySelector("[data-node]");
-    node.textContent = phase.status === "done" ? "✓" : `${index + 1}`;
-
-    const phaseStateLabel =
-      phase.status === "done" ? "Done" : phase.status === "active" ? "Running" : "Pending";
+    row.querySelector("[data-node]").textContent = phase.status === "done" ? "✓" : `${index + 1}`;
     const showMetrics = phase.status !== "pending";
     const changes = getPhaseLiveChanges(phase);
-
-    row.querySelector("[data-status]").textContent = phaseStateLabel;
+    row.querySelector("[data-status]").textContent =
+      phase.status === "done" ? "Done" : phase.status === "active" ? "Running" : "Pending";
     row.querySelector("[data-time]").textContent = showMetrics ? formatDuration(phase.elapsedMs) : "";
-
-    const diff = row.querySelector("[data-diff]");
-    diff.classList.toggle("is-hidden", !showMetrics);
+    row.querySelector("[data-diff]").classList.toggle("is-hidden", !showMetrics);
     row.querySelector("[data-plus]").textContent = `+${changes.plus}`;
     row.querySelector("[data-minus]").textContent = `-${changes.minus}`;
-
-    const totalSubtasks = phase.subtasks.length;
-    let completedSubtasks = 0;
-    if (phase.status === "done") {
-      completedSubtasks = totalSubtasks;
-    } else if (phase.status === "active") {
-      const ratio = Math.min(1, phase.lineIndex / Math.max(1, phase.logs.length));
-      completedSubtasks = Math.min(totalSubtasks, Math.floor(ratio * totalSubtasks));
-    }
-    row.querySelectorAll("[data-subcheck]").forEach((check, checkIndex) => {
-      check.classList.toggle("is-checked", checkIndex < completedSubtasks);
-    });
+    const total = phase.subtasks.length;
+    let done = 0;
+    if (phase.status === "done") done = total;
+    else if (phase.status === "active") done = Math.min(total, Math.floor(Math.min(1, phase.lineIndex / Math.max(1, phase.logs.length)) * total));
+    row.querySelectorAll("[data-subcheck]").forEach((c, i) => c.classList.toggle("is-checked", i < done));
   });
 
-  const totalChanges = getTotalLiveChanges(state.phases);
-
-  const totalRuntime = formatDuration(state.runtimeMs);
-  const completionState =
-    state.mode === "done" ? "Completed" : state.mode === "building" ? "In progress" : "Pending";
-  const summaryRow = panel.querySelector("[data-summary-row]");
-  summaryRow.className =
-    state.mode === "done"
-      ? "progress-item progress-item--done progress-item--summary"
-      : "progress-item progress-item--summary";
-  summaryRow.querySelector("[data-summary-node]").textContent = state.mode === "done" ? "✓" : "5";
-  const summaryDiff = summaryRow.querySelector("[data-summary-diff]");
-  summaryDiff.classList.toggle("is-hidden", state.mode === "idle");
-  summaryRow.querySelector("[data-summary-plus]").textContent = `+${totalChanges.plus}`;
-  summaryRow.querySelector("[data-summary-minus]").textContent = `-${totalChanges.minus}`;
-  summaryRow.querySelector("[data-summary-state]").textContent = completionState;
-  summaryRow.querySelector("[data-summary-time]").textContent = state.mode === "idle" ? "" : totalRuntime;
-  const summaryElapsed = summaryRow.querySelector("[data-summary-elapsed]");
-  if (state.mode === "idle") {
-    summaryElapsed.textContent = "";
-    summaryElapsed.classList.add("is-hidden");
-  } else {
-    summaryElapsed.textContent = `Total time elapsed: ${totalRuntime}`;
-    summaryElapsed.classList.remove("is-hidden");
-  }
+  const tc = getTotalLiveChanges(state.phases);
+  const tr = formatDuration(state.runtimeMs);
+  const cs = state.mode === "done" ? "Completed" : state.mode === "building" ? "In progress" : "Pending";
+  const sr = panel.querySelector("[data-summary-row]");
+  sr.className = state.mode === "done"
+    ? "progress-item progress-item--done progress-item--summary"
+    : "progress-item progress-item--summary";
+  sr.querySelector("[data-summary-node]").textContent = state.mode === "done" ? "✓" : "5";
+  sr.querySelector("[data-summary-diff]").classList.toggle("is-hidden", state.mode === "idle");
+  sr.querySelector("[data-summary-plus]").textContent = `+${tc.plus}`;
+  sr.querySelector("[data-summary-minus]").textContent = `-${tc.minus}`;
+  sr.querySelector("[data-summary-state]").textContent = cs;
+  sr.querySelector("[data-summary-time]").textContent = state.mode === "idle" ? "" : tr;
+  const se = sr.querySelector("[data-summary-elapsed]");
+  if (state.mode === "idle") { se.textContent = ""; se.classList.add("is-hidden"); }
+  else { se.textContent = `Total time elapsed: ${tr}`; se.classList.remove("is-hidden"); }
 }
 
-function renderTabsAndPanels() {
-  const tabs = document.querySelectorAll(".doc-tab");
-  const planPanel = document.getElementById("right-plan-panel");
-  const progressPanel = document.getElementById("right-progress-panel");
+/* ---- Tabs ---- */
 
-  tabs.forEach((tab) => {
+function renderTabsAndPanels() {
+  const studioBody = document.querySelector(".studio-body");
+  const rightPane = document.querySelector(".pane--right");
+  if (studioBody) studioBody.classList.toggle("has-right-pane", state.rightPaneVisible);
+  if (rightPane) rightPane.setAttribute("aria-hidden", state.rightPaneVisible ? "false" : "true");
+
+  document.querySelectorAll(".doc-tab").forEach((tab) => {
     const selected = tab.dataset.tab === state.activeTab;
     tab.classList.toggle("doc-tab--active", selected);
     tab.setAttribute("aria-selected", selected ? "true" : "false");
   });
-
-  planPanel.classList.toggle("is-hidden", state.activeTab !== "plan");
-  progressPanel.classList.toggle("is-hidden", state.activeTab !== "progress");
+  document.getElementById("right-plan-panel").classList.toggle("is-hidden", state.activeTab !== "plan");
+  document.getElementById("right-progress-panel").classList.toggle("is-hidden", state.activeTab !== "progress");
 }
 
-function renderHeaderStatus() {
-  const status = document.getElementById("session-status-label");
-  if (state.mode === "idle") {
-    status.textContent = "Plan";
-    return;
-  }
-  if (state.mode === "building") {
-    status.textContent = "Building";
-    return;
-  }
-  status.textContent = "Completed";
-}
-
-function renderBuildButton() {
-  const button = document.getElementById("build-button-inline");
-  if (!button) {
-    return;
-  }
-  if (state.mode === "idle") {
-    button.disabled = false;
-    button.textContent = "Build";
-    return;
-  }
-  if (state.mode === "building") {
-    button.disabled = true;
-    button.textContent = "Building...";
-    return;
-  }
-  button.disabled = false;
-  button.textContent = "Build again";
-}
+/* ---- Render all ---- */
 
 function renderAll() {
   renderCenter();
@@ -718,7 +831,13 @@ function renderAll() {
   renderRightProgress();
   renderTabsAndPanels();
   renderHeaderStatus();
-  renderBuildButton();
+}
+
+/* ---- Build flow (existing) ---- */
+
+function pushBuildLine(kind, text) {
+  state.buildLines.push({ id: state.nextLineId, kind, text, fresh: true });
+  state.nextLineId += 1;
 }
 
 function setActivePhase(index) {
@@ -733,9 +852,7 @@ function setActivePhase(index) {
 
 function completePhase(index) {
   const phase = state.phases[index];
-  if (!phase || phase.status !== "active") {
-    return;
-  }
+  if (!phase || phase.status !== "active") return;
   phase.status = "done";
   phase.completedAt = Date.now();
   phase.elapsedMs = phase.completedAt - phase.startedAt;
@@ -747,34 +864,17 @@ function schedulePhaseAdvance(index) {
   clearTimeout(state.phaseTimerId);
   state.phaseTimerId = setTimeout(() => {
     completePhase(index);
-    const nextIndex = index + 1;
-    if (nextIndex < state.phases.length) {
-      setActivePhase(nextIndex);
-    } else {
-      finishBuild();
-    }
+    const next = index + 1;
+    if (next < state.phases.length) setActivePhase(next);
+    else finishBuild();
     renderAll();
   }, phase.durationMs);
 }
 
-function pushBuildLine(kind, text) {
-  state.buildLines.push({
-    id: state.nextLineId,
-    kind,
-    text,
-    fresh: true,
-  });
-  state.nextLineId += 1;
-}
-
 function pumpBuildLine() {
-  if (state.mode !== "building") {
-    return;
-  }
+  if (state.mode !== "building") return;
   const phase = state.phases[state.currentPhaseIndex];
-  if (!phase) {
-    return;
-  }
+  if (!phase) return;
   const line = phase.logs[phase.lineIndex];
   if (line) {
     pushBuildLine(line.kind, line.text);
@@ -784,59 +884,68 @@ function pumpBuildLine() {
 }
 
 function tickRuntime() {
-  if (!state.buildStartedAt) {
-    return;
-  }
+  if (!state.buildStartedAt) return;
   state.runtimeMs = Date.now() - state.buildStartedAt;
-  state.phases.forEach((phase) => {
-    if (phase.status === "active") {
-      phase.elapsedMs = Date.now() - phase.startedAt;
-    }
+  state.phases.forEach((p) => {
+    if (p.status === "active") p.elapsedMs = Date.now() - p.startedAt;
   });
   renderAll();
 }
 
-function clearTimers() {
+function clearAllTimers() {
   clearInterval(state.tickerId);
   clearInterval(state.lineTickerId);
   clearTimeout(state.phaseTimerId);
+  clearTimeout(state.promptTimerId);
+  clearTimeout(state.thinkingTimerId);
+  clearTimeout(state.agentTypeTimerId);
+  clearTimeout(state.revealTimerId);
+  clearTimeout(state.rightPaneTimerId);
   state.tickerId = null;
   state.lineTickerId = null;
   state.phaseTimerId = null;
+  state.promptTimerId = null;
+  state.thinkingTimerId = null;
+  state.agentTypeTimerId = null;
+  state.revealTimerId = null;
+  state.rightPaneTimerId = null;
 }
 
 function finishBuild() {
   state.mode = "done";
   state.currentPhaseIndex = -1;
-  clearTimers();
+  clearAllTimers();
   pushBuildLine("git", "$ git status");
   pushBuildLine("git", "All phases finished. Build output ready for review.");
 }
 
 function resetBuildState() {
-  clearTimers();
+  clearAllTimers();
   state.mode = "idle";
-  state.activeTab = "plan";
+  state.activeTab = "progress";
+  state.rightPaneVisible = true;
   state.phases = createPhaseState();
   state.currentPhaseIndex = -1;
   state.buildStartedAt = null;
   state.runtimeMs = 0;
   state.buildLines = [];
   state.nextLineId = 1;
+  state.promptIndex = 0;
+  state.agentTypeIndex = 0;
+  state.revealIndex = 0;
+  state.revealComplete = false;
 
-  // Reset mounted flags so UI rebuilds fresh.
   const threadStream = document.getElementById("thread-stream");
-  if (threadStream) {
-    threadStream.removeAttribute("data-center-mounted");
-  }
+  if (threadStream) threadStream.removeAttribute("data-center-mounted");
   const progressPanel = document.getElementById("right-progress-panel");
-  if (progressPanel) {
-    progressPanel.removeAttribute("data-progress-mounted");
-  }
+  if (progressPanel) progressPanel.removeAttribute("data-progress-mounted");
+  const planPanel = document.getElementById("right-plan-panel");
+  if (planPanel) planPanel.removeAttribute("data-plan-rendered");
 }
 
 function startBuild() {
   resetBuildState();
+  state.revealComplete = true;
   state.mode = "building";
   state.activeTab = "progress";
   state.buildStartedAt = Date.now();
@@ -847,15 +956,98 @@ function startBuild() {
   renderAll();
 }
 
+/* ---- Animated intro flow ---- */
+
+function startPrompting() {
+  state.mode = "prompting";
+  state.promptIndex = 0;
+  renderAll();
+
+  function typeNextChar() {
+    if (state.mode !== "prompting") return;
+    state.promptIndex += 1;
+    // Update textarea directly (no full re-render to avoid flicker).
+    const textarea = document.querySelector(".thread-composer textarea");
+    if (textarea) textarea.value = PROMPT_TEXT.slice(0, state.promptIndex);
+    if (state.promptIndex < PROMPT_TEXT.length) {
+      state.promptTimerId = setTimeout(typeNextChar, TYPEWRITER_SPEED_MS);
+    } else {
+      // Prompt fully typed → auto-send after a brief pause.
+      state.promptTimerId = setTimeout(sendPrompt, 600);
+    }
+  }
+  state.promptTimerId = setTimeout(typeNextChar, TYPEWRITER_SPEED_MS);
+}
+
+function sendPrompt() {
+  // Transition: move prompt from textarea into the chat stream as a user bubble.
+  state.mode = "thinking";
+  renderAll();
+  state.thinkingTimerId = setTimeout(startAgentTyping, THINKING_DURATION_MS);
+}
+
+function startAgentTyping() {
+  state.mode = "agentTyping";
+  state.agentTypeIndex = 0;
+  renderAll();
+
+  function typeNextChar() {
+    if (state.mode !== "agentTyping") return;
+    state.agentTypeIndex += 1;
+    renderCenterAgentTyping();
+    if (state.agentTypeIndex < AGENT_RESPONSE_TEXT.length) {
+      state.agentTypeTimerId = setTimeout(typeNextChar, AGENT_TYPE_SPEED_MS);
+    } else {
+      // Agent response done → reveal the plan after a brief pause.
+      state.agentTypeTimerId = setTimeout(startPlanReveal, 600);
+    }
+  }
+  state.agentTypeTimerId = setTimeout(typeNextChar, AGENT_TYPE_SPEED_MS);
+}
+
+function startPlanReveal() {
+  state.mode = "idle";
+  state.revealIndex = 0;
+  state.revealComplete = false;
+  renderAll();
+
+  // Hide footer initially, reveal phases one by one.
+  const root = document.getElementById("thread-stream");
+  const footer = root.querySelector(".center-plan-card__footer");
+  if (footer) footer.classList.add("is-hidden");
+  const phaseItems = root.querySelectorAll("[data-center-phase], [data-center-summary]");
+  phaseItems.forEach((item) => {
+    item.classList.remove("phase-item--reveal");
+    item.classList.add("phase-item--reveal-hidden");
+  });
+
+  state.rightPaneTimerId = setTimeout(() => {
+    state.rightPaneVisible = true;
+    state.activeTab = "plan";
+    renderAll();
+  }, RIGHT_PANE_REVEAL_DELAY_MS);
+
+  setTimeout(revealNextPhase, PHASE_REVEAL_GAP_MS);
+}
+
+function startAnimatedFlow() {
+  clearAllTimers();
+  state.mode = "empty";
+  state.activeTab = "progress";
+  state.rightPaneVisible = false;
+  state.revealComplete = false;
+  renderAll();
+  setTimeout(startPrompting, 800);
+}
+
+/* ---- Events ---- */
+
 function bindEvents() {
   const threadStream = document.getElementById("thread-stream");
   threadStream.addEventListener("click", (event) => {
-    if (event.target instanceof HTMLElement && event.target.id === "build-button-inline") {
+    if (!(event.target instanceof HTMLElement)) return;
+    if (event.target.id === "build-button-inline") {
       startBuild();
-      return;
-    }
-
-    if (!(event.target instanceof HTMLElement)) {
       return;
     }
     const phaseCard = event.target.closest(".phase-item--clickable");
@@ -871,12 +1063,11 @@ function bindEvents() {
     });
   });
 
-  const composer = document.querySelector(".thread-composer");
-  composer.addEventListener("submit", (event) => {
-    event.preventDefault();
-  });
+  document.querySelector(".thread-composer").addEventListener("submit", (e) => e.preventDefault());
 }
+
+/* ---- Init ---- */
 
 renderTaskList();
 bindEvents();
-renderAll();
+startAnimatedFlow();
