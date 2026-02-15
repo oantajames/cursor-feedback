@@ -598,13 +598,17 @@ body {
 
 .plan-phase {
   margin-top: 0.85rem;
-  border-radius: 8px;
-  padding: 0.22rem 0.35rem 0.28rem;
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+  border-radius: 0;
+  padding: 0.22rem 0 0.28rem;
+  transition: background-color 150ms ease;
 }
 
 .plan-phase--flash {
-  animation: planPhaseFlash 1.05s ease;
+  margin-left: -0.85rem;
+  margin-right: -0.85rem;
+  padding-left: 0.85rem;
+  padding-right: 0.85rem;
+  animation: planPhaseFlash 2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plan-phase__tasks-title {
@@ -751,6 +755,19 @@ body {
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.phase-item__meta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.22rem;
+  min-width: 44px;
+}
+
+.phase-item__changes {
+  transform: scale(0.95);
+  transform-origin: right center;
 }
 
 .phase-item--active {
@@ -1116,12 +1133,16 @@ body {
 
 @keyframes planPhaseFlash {
   0% {
-    background: rgba(var(--grind-orange-rgb), 0.16);
-    box-shadow: 0 0 0 1px rgba(var(--grind-orange-rgb), 0.42) inset;
+    background: rgba(var(--grind-orange-rgb), 0.15);
+  }
+  45% {
+    background: rgba(var(--grind-orange-rgb), 0.1);
+  }
+  75% {
+    background: rgba(var(--grind-orange-rgb), 0.045);
   }
   100% {
     background: transparent;
-    box-shadow: 0 0 0 1px rgba(var(--grind-orange-rgb), 0) inset;
   }
 }
 

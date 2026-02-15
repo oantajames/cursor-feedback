@@ -216,6 +216,26 @@ function formatDuration(ms) {
   return `${seconds}s`;
 }
 
+function getPhaseProgressRatio(phase) {
+  if (phase.status === "done") {
+    return 1;
+  }
+  if (phase.status !== "active") {
+    return 0;
+  }
+  const byLogs = phase.logs.length > 0 ? phase.lineIndex / phase.logs.length : 0;
+  const byTime = phase.durationMs > 0 ? phase.elapsedMs / phase.durationMs : 0;
+  return Math.max(0, Math.min(1, Math.max(byLogs, byTime * 0.7)));
+}
+
+function getPhaseLiveChanges(phase) {
+  const ratio = getPhaseProgressRatio(phase);
+  return {
+    plus: Math.round(phase.changes.plus * ratio),
+    minus: Math.round(phase.changes.minus * ratio),
+  };
+}
+
 function renderTaskList() {
   const root = document.getElementById("task-list");
   root.innerHTML = tasks
@@ -245,7 +265,8 @@ function phaseItemMarkup(phase, index, showElapsed, interactive = false) {
         ? "phase-item phase-item--active"
         : "phase-item";
 
-  const etaLabel = showElapsed ? formatDuration(phase.elapsedMs) : phase.eta;
+  const showMetrics = phase.status !== "pending";
+  const changes = getPhaseLiveChanges(phase);
   const interactiveClass = interactive ? " phase-item--clickable" : "";
   const phaseIndexAttr = interactive ? ` data-phase-index="${index}"` : "";
 
@@ -256,7 +277,14 @@ function phaseItemMarkup(phase, index, showElapsed, interactive = false) {
         <div class="phase-item__title">${phase.title}</div>
         <div class="phase-item__desc">${phase.description}</div>
       </span>
-      <span class="phase-item__eta">${etaLabel}</span>
+      <span class="phase-item__meta-wrap">
+        ${
+          showMetrics
+            ? `<span class="phase-item__changes progress-diff-badge"><span class="progress-diff-plus">+${changes.plus}</span><span class="progress-diff-minus">-${changes.minus}</span></span>`
+            : ""
+        }
+        ${showMetrics ? `<span class="phase-item__eta">${formatDuration(phase.elapsedMs)}</span>` : ""}
+      </span>
     </li>
   `;
 }
@@ -398,7 +426,8 @@ function renderRightProgress() {
   const fragment = progressTemplate.content.cloneNode(true);
 
   const runtimeLabel = fragment.querySelector("#runtime-label");
-  runtimeLabel.textContent = `Running for ${formatDuration(state.runtimeMs)}`;
+  runtimeLabel.textContent =
+    state.mode === "idle" ? "Not started yet" : `Running for ${formatDuration(state.runtimeMs)}`;
 
   const activePhase = state.phases.find((phase) => phase.status === "active");
   const activePhaseLabel = fragment.querySelector("#active-phase-label");
@@ -419,6 +448,8 @@ function renderRightProgress() {
             : "progress-item";
       const phaseStateLabel =
         phase.status === "done" ? "Done" : phase.status === "active" ? "Running" : "Pending";
+      const showMetrics = phase.status !== "pending";
+      const changes = getPhaseLiveChanges(phase);
       const totalSubtasks = phase.subtasks.length;
       let completedSubtasks = 0;
       if (phase.status === "done") {
@@ -433,14 +464,15 @@ function renderRightProgress() {
           <div>
             <div class="progress-item__header">
               <div class="progress-item__title">${phase.title}</div>
-              <span class="progress-diff-badge">
-                <span class="progress-diff-plus">+${phase.changes.plus}</span>
-                <span class="progress-diff-minus">-${phase.changes.minus}</span>
-              </span>
+              ${
+                showMetrics
+                  ? `<span class="progress-diff-badge"><span class="progress-diff-plus">+${changes.plus}</span><span class="progress-diff-minus">-${changes.minus}</span></span>`
+                  : ""
+              }
             </div>
             <div class="progress-item__meta">
               <span>${phaseStateLabel}</span>
-              <span>${formatDuration(phase.elapsedMs)}</span>
+              ${showMetrics ? `<span>${formatDuration(phase.elapsedMs)}</span>` : ""}
             </div>
             <ul class="progress-subtasks">
               ${phase.subtasks
@@ -462,26 +494,17 @@ function renderRightProgress() {
 
   const totalChanges = state.phases.reduce(
     (acc, phase) => {
-      let progressRatio = 0;
-      if (phase.status === "done") {
-        progressRatio = 1;
-      } else if (phase.status === "active") {
-        const byLogs = phase.logs.length > 0 ? phase.lineIndex / phase.logs.length : 0;
-        const byTime = phase.durationMs > 0 ? phase.elapsedMs / phase.durationMs : 0;
-        progressRatio = Math.max(byLogs, byTime * 0.7);
-      }
-      progressRatio = Math.max(0, Math.min(1, progressRatio));
-      acc.plus += Math.round(phase.changes.plus * progressRatio);
-      acc.minus += Math.round(phase.changes.minus * progressRatio);
+      const changes = getPhaseLiveChanges(phase);
+      acc.plus += changes.plus;
+      acc.minus += changes.minus;
       return acc;
     },
     { plus: 0, minus: 0 }
   );
 
-  const finalPhase = state.phases[state.phases.length - 1];
-  const finalPhaseDuration = finalPhase ? formatDuration(finalPhase.elapsedMs) : "0s";
   const totalRuntime = formatDuration(state.runtimeMs);
-  const completionState = state.mode === "done" ? "Completed" : "Pending completion";
+  const completionState =
+    state.mode === "done" ? "Completed" : state.mode === "building" ? "In progress" : "Pending";
   const summaryClass =
     state.mode === "done"
       ? "progress-item progress-item--done progress-item--summary"
@@ -494,18 +517,21 @@ function renderRightProgress() {
       <div>
         <div class="progress-item__header">
           <div class="progress-item__title">Plan implemented</div>
-          <span class="progress-diff-badge">
-            <span class="progress-diff-plus">+${totalChanges.plus}</span>
-            <span class="progress-diff-minus">-${totalChanges.minus}</span>
-          </span>
+          ${
+            state.mode !== "idle"
+              ? `<span class="progress-diff-badge"><span class="progress-diff-plus">+${totalChanges.plus}</span><span class="progress-diff-minus">-${totalChanges.minus}</span></span>`
+              : ""
+          }
         </div>
         <div class="progress-item__meta">
           <span>${completionState}</span>
-          <span>${totalRuntime}</span>
+          ${state.mode !== "idle" ? `<span>${totalRuntime}</span>` : ""}
         </div>
-        <div class="progress-item__meta progress-item__meta--secondary">
-          <span>Total time elapsed: ${totalRuntime}</span>
-        </div>
+        ${
+          state.mode !== "idle"
+            ? `<div class="progress-item__meta progress-item__meta--secondary"><span>Total time elapsed: ${totalRuntime}</span></div>`
+            : ""
+        }
       </div>
     </li>
   `;
