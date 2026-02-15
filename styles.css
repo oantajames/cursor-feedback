@@ -608,7 +608,7 @@ body {
   margin-right: -0.85rem;
   padding-left: 0.85rem;
   padding-right: 0.85rem;
-  animation: planPhaseFlash 2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: planPhaseFlash 2.2s ease-out;
 }
 
 .plan-phase__tasks-title {
@@ -773,6 +773,26 @@ body {
 .phase-item--active {
   border-color: var(--border);
   background: rgba(255, 255, 255, 0.015);
+}
+
+.phase-item--summary-card {
+  margin-top: 0.1rem;
+}
+
+.phase-item--summary-card .phase-item__title {
+  font-weight: 600;
+}
+
+.phase-item--done.phase-item--summary-card .phase-item__index {
+  border-color: rgba(var(--primary-rgb), 0.75);
+  background: #2c1f14;
+  color: var(--primary-strong);
+}
+
+.progress-item--done.progress-item--summary .progress-item__node {
+  border: 2px solid rgba(var(--primary-rgb), 0.72);
+  background: #2c1f14;
+  color: var(--primary-strong);
 }
 
 .phase-item--active .phase-item__index {
@@ -1134,12 +1154,6 @@ body {
 @keyframes planPhaseFlash {
   0% {
     background: rgba(var(--grind-orange-rgb), 0.15);
-  }
-  45% {
-    background: rgba(var(--grind-orange-rgb), 0.1);
-  }
-  75% {
-    background: rgba(var(--grind-orange-rgb), 0.045);
   }
   100% {
     background: transparent;
