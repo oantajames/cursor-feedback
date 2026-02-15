@@ -96,9 +96,20 @@ body {
 }
 
 .studio-body {
+  --right-pane-width: 0px;
   height: calc(100% - 30px);
   display: grid;
-  grid-template-columns: 200px 1fr 470px;
+  grid-template-columns: 200px 1fr var(--right-pane-width);
+  transition: grid-template-columns 280ms ease;
+}
+
+.studio-body:not(.has-right-pane) {
+  --center-content-max: 760px;
+  --chat-bubble-max: 620px;
+}
+
+.studio-body.has-right-pane {
+  --right-pane-width: 470px;
 }
 
 .pane {
@@ -184,8 +195,8 @@ body {
 
 .pane--center {
   background: var(--panel-editor);
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .thread-title {
@@ -207,6 +218,8 @@ body {
 .thread-stream {
   width: min(var(--center-content-max), calc(100% - (var(--thread-side-padding) * 2)));
   margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   padding: 0 0.85rem;
 }
@@ -520,6 +533,16 @@ body {
   background: var(--panel);
   display: grid;
   grid-template-rows: 34px 1fr;
+  opacity: 0;
+  transform: translateX(12px);
+  pointer-events: none;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.studio-body.has-right-pane .pane--right {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
 }
 
 .doc-tabs {
@@ -774,7 +797,6 @@ body {
 .center-plan-card__footer {
   margin-top: 0.45rem;
   padding-top: 0.4rem;
-  border-top: 1px solid var(--border-soft);
   display: flex;
   justify-content: flex-end;
 }

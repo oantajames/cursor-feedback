@@ -9,11 +9,17 @@ const PROMPT_TEXT =
 const AGENT_RESPONSE_TEXT =
   "I reviewed the codebase and prepared a comprehensive implementation plan. The solution covers Firebase email/password auth, full form validation with error states, session-aware routing, and a polished login/register experience that matches your dark UI design system.";
 
+const DEFAULT_THREAD_TITLE = "New implementation request";
+const DEFAULT_THREAD_SUBTITLE = "Waiting for your prompt";
+const ACTIVE_THREAD_TITLE = "Login registration onboarding";
+const ACTIVE_THREAD_SUBTITLE = "Codex 5.3 High performance";
+
 const TYPEWRITER_SPEED_MS = 28;
 const AGENT_TYPE_SPEED_MS = 12;
 const THINKING_DURATION_MS = 2200;
 const PHASE_REVEAL_GAP_MS = 400;
 const PLAN_HIGHLIGHT_DURATION_MS = 2200;
+const RIGHT_PANE_REVEAL_DELAY_MS = 220;
 
 const tasks = [
   {
@@ -203,7 +209,8 @@ const planDocument = {
 
 const state = {
   mode: "empty", // empty | prompting | thinking | agentTyping | idle | building | done
-  activeTab: "plan",
+  activeTab: "progress",
+  rightPaneVisible: false,
   phases: createPhaseState(),
   currentPhaseIndex: -1,
   buildStartedAt: null,
@@ -222,6 +229,7 @@ const state = {
   revealIndex: 0,
   revealTimerId: null,
   revealComplete: false,
+  rightPaneTimerId: null,
 };
 
 /* ---- Helpers ---- */
@@ -318,11 +326,15 @@ function renderHeaderStatus() {
   const title = document.getElementById("thread-title");
   const subtitle = document.getElementById("thread-subtitle");
 
+  const useDefaultThreadMeta = state.mode === "empty" || state.mode === "prompting";
+  title.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_TITLE : ACTIVE_THREAD_TITLE;
+  subtitle.textContent = useDefaultThreadMeta ? DEFAULT_THREAD_SUBTITLE : ACTIVE_THREAD_SUBTITLE;
+
   switch (state.mode) {
     case "empty":
       status.textContent = "";
-      title.classList.add("is-hidden");
-      subtitle.classList.add("is-hidden");
+      title.classList.remove("is-hidden");
+      subtitle.classList.remove("is-hidden");
       break;
     case "prompting":
       status.textContent = "";
@@ -462,7 +474,13 @@ function mountCenterPlan() {
 function revealNextPhase() {
   const root = document.getElementById("thread-stream");
   const hiddenItems = root.querySelectorAll(".phase-item--reveal-hidden");
-  if (hiddenItems.length === 0) return;
+  if (hiddenItems.length === 0) {
+    if (!state.revealComplete) {
+      state.revealComplete = true;
+      renderAll();
+    }
+    return;
+  }
 
   const item = hiddenItems[0];
   item.classList.remove("phase-item--reveal-hidden");
@@ -791,6 +809,11 @@ function renderRightProgress() {
 /* ---- Tabs ---- */
 
 function renderTabsAndPanels() {
+  const studioBody = document.querySelector(".studio-body");
+  const rightPane = document.querySelector(".pane--right");
+  if (studioBody) studioBody.classList.toggle("has-right-pane", state.rightPaneVisible);
+  if (rightPane) rightPane.setAttribute("aria-hidden", state.rightPaneVisible ? "false" : "true");
+
   document.querySelectorAll(".doc-tab").forEach((tab) => {
     const selected = tab.dataset.tab === state.activeTab;
     tab.classList.toggle("doc-tab--active", selected);
@@ -877,6 +900,7 @@ function clearAllTimers() {
   clearTimeout(state.thinkingTimerId);
   clearTimeout(state.agentTypeTimerId);
   clearTimeout(state.revealTimerId);
+  clearTimeout(state.rightPaneTimerId);
   state.tickerId = null;
   state.lineTickerId = null;
   state.phaseTimerId = null;
@@ -884,6 +908,7 @@ function clearAllTimers() {
   state.thinkingTimerId = null;
   state.agentTypeTimerId = null;
   state.revealTimerId = null;
+  state.rightPaneTimerId = null;
 }
 
 function finishBuild() {
@@ -897,7 +922,8 @@ function finishBuild() {
 function resetBuildState() {
   clearAllTimers();
   state.mode = "idle";
-  state.activeTab = "plan";
+  state.activeTab = "progress";
+  state.rightPaneVisible = true;
   state.phases = createPhaseState();
   state.currentPhaseIndex = -1;
   state.buildStartedAt = null;
@@ -982,18 +1008,34 @@ function startAgentTyping() {
 function startPlanReveal() {
   state.mode = "idle";
   state.revealIndex = 0;
+  state.revealComplete = false;
   renderAll();
 
   // Hide footer initially, reveal phases one by one.
   const root = document.getElementById("thread-stream");
   const footer = root.querySelector(".center-plan-card__footer");
   if (footer) footer.classList.add("is-hidden");
+  const phaseItems = root.querySelectorAll("[data-center-phase], [data-center-summary]");
+  phaseItems.forEach((item) => {
+    item.classList.remove("phase-item--reveal");
+    item.classList.add("phase-item--reveal-hidden");
+  });
+
+  state.rightPaneTimerId = setTimeout(() => {
+    state.rightPaneVisible = true;
+    state.activeTab = "plan";
+    renderAll();
+  }, RIGHT_PANE_REVEAL_DELAY_MS);
 
   setTimeout(revealNextPhase, PHASE_REVEAL_GAP_MS);
 }
 
 function startAnimatedFlow() {
+  clearAllTimers();
   state.mode = "empty";
+  state.activeTab = "progress";
+  state.rightPaneVisible = false;
+  state.revealComplete = false;
   renderAll();
   setTimeout(startPrompting, 800);
 }
