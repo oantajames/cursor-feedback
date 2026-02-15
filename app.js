@@ -77,7 +77,7 @@ const phaseBlueprint = [
 const planDocument = {
   title: "Implementation Plan - Login/Registration/Splash + Full Onboarding Flow",
   summary:
-    "We will transform the starter counter app into a production-style auth and onboarding experience that matches the provided dark designs and uses the existing design system. The solution introduces Firebase email/password authentication, a first-time intro flow, a multi-step onboarding pipeline, Firestore-driven dynamic quiz rendering, and persistent user profile storage.",
+    "We will implement a production-ready authentication flow that matches the provided dark UI design system. The plan includes Firebase email/password authentication, a clear login/register experience, robust validation and error states, and reliable user-session routing.",
   journey: [
     "Splash",
     "First-time intro slides (only once per install/session memory)",
