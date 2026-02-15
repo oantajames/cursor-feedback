@@ -1420,17 +1420,27 @@ body {
 }
 
 @media (max-width: 860px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
   .studio-shell {
     padding: 0;
     place-items: stretch;
+    min-height: 100dvh;
   }
 
   .studio-window {
     width: 100%;
-    height: 100vh;
+    height: 100dvh;
     border-radius: 0;
     border: 0;
     box-shadow: none;
+    display: grid;
+    grid-template-rows: 38px 50px minmax(0, 1fr);
+    overflow: hidden;
   }
 
   .studio-header {
@@ -1444,7 +1454,16 @@ body {
 
   .studio-body {
     grid-template-columns: 1fr;
-    height: calc(100% - 38px - 50px);
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pane--center {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .thread-title,
@@ -1454,13 +1473,15 @@ body {
   }
 
   .thread-stream {
+    min-height: 0;
     padding-bottom: 0.5rem;
   }
 
   .thread-composer {
     width: calc(100% - 1rem);
-    margin: 0.55rem auto calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    margin: 0 auto calc(0.45rem + env(safe-area-inset-bottom, 0px));
     border-radius: 12px;
+    align-self: end;
   }
 
   .thread-composer textarea {
