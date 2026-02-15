@@ -331,28 +331,31 @@ function renderCenterEmpty() {
   root.removeAttribute("data-center-mounted");
 }
 
-function renderCenterPrompt() {
+function renderCenterPrompting() {
+  // Typing happens directly in the textarea — nothing in the stream yet.
   const root = document.getElementById("thread-stream");
-  const visibleText = escapeHtml(PROMPT_TEXT.slice(0, state.promptIndex));
-  const showCaret = state.mode === "prompting";
-  root.innerHTML = `
-    <div class="stream-bubble stream-bubble--user">
-      <span>${visibleText}</span>${showCaret ? '<span class="typewriter-caret"></span>' : ""}
-    </div>
-  `;
+  root.innerHTML = "";
+  root.removeAttribute("data-center-mounted");
+  const textarea = document.querySelector(".thread-composer textarea");
+  if (textarea) {
+    textarea.value = PROMPT_TEXT.slice(0, state.promptIndex);
+  }
 }
 
 function renderCenterThinking() {
+  // Show the sent message as a chat bubble + shimmer "Planning next moves" status.
   const root = document.getElementById("thread-stream");
   root.innerHTML = `
     <div class="stream-bubble stream-bubble--user">
       ${escapeHtml(PROMPT_TEXT)}
     </div>
     <div class="thinking-indicator">
-      <span class="thinking-dots"><span></span><span></span><span></span></span>
-      <span class="thinking-label">Analyzing codebase and planning implementation...</span>
+      <span class="shimmer-text">Planning next moves</span>
     </div>
   `;
+  // Clear the textarea (message was "sent").
+  const textarea = document.querySelector(".thread-composer textarea");
+  if (textarea) textarea.value = "";
 }
 
 function mountCenterPlan() {
@@ -526,7 +529,7 @@ function renderCenter() {
       renderCenterEmpty();
       return;
     case "prompting":
-      renderCenterPrompt();
+      renderCenterPrompting();
       return;
     case "thinking":
       renderCenterThinking();
@@ -877,18 +880,21 @@ function startPrompting() {
   function typeNextChar() {
     if (state.mode !== "prompting") return;
     state.promptIndex += 1;
-    renderCenterPrompt();
+    // Update textarea directly (no full re-render to avoid flicker).
+    const textarea = document.querySelector(".thread-composer textarea");
+    if (textarea) textarea.value = PROMPT_TEXT.slice(0, state.promptIndex);
     if (state.promptIndex < PROMPT_TEXT.length) {
       state.promptTimerId = setTimeout(typeNextChar, TYPEWRITER_SPEED_MS);
     } else {
-      // Prompt done → start thinking.
-      state.promptTimerId = setTimeout(startThinking, 400);
+      // Prompt fully typed → auto-send after a brief pause.
+      state.promptTimerId = setTimeout(sendPrompt, 600);
     }
   }
   state.promptTimerId = setTimeout(typeNextChar, TYPEWRITER_SPEED_MS);
 }
 
-function startThinking() {
+function sendPrompt() {
+  // Transition: move prompt from textarea into the chat stream as a user bubble.
   state.mode = "thinking";
   renderAll();
   state.thinkingTimerId = setTimeout(startPlanReveal, THINKING_DURATION_MS);
