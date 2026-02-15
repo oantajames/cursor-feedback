@@ -21,14 +21,19 @@ const PHASE_REVEAL_GAP_MS = 400;
 const PLAN_HIGHLIGHT_DURATION_MS = 2200;
 const RIGHT_PANE_REVEAL_DELAY_MS = 220;
 
-const tasks = [
-  {
-    title: "Login registration onboarding",
-    branch: "cursor/login-flow-demo",
-    delta: "+148 -19",
-    time: "now",
-  },
-];
+const DEFAULT_TASK = {
+  title: "New implementation request",
+  branch: "cursor/new-request",
+  delta: "— —",
+  time: "draft",
+};
+
+const ACTIVE_TASK = {
+  title: "Login registration onboarding",
+  branch: "cursor/login-flow-demo",
+  delta: "+148 -19",
+  time: "now",
+};
 
 const phaseBlueprint = [
   {
@@ -299,24 +304,23 @@ function getTotalLiveChanges(phases) {
 /* ---- Static renders ---- */
 
 function renderTaskList() {
+  const useDefaultTask = state.mode === "empty" || state.mode === "prompting";
+  const task = useDefaultTask ? DEFAULT_TASK : ACTIVE_TASK;
+  const [plus, minus] = task.delta.split(" ");
   const root = document.getElementById("task-list");
-  root.innerHTML = tasks
-    .map(
-      (task) => `
-      <article class="task-card">
-        <div class="task-card__title">${task.title}</div>
-        <div class="task-card__meta">
-          <span>${task.branch}</span>
-          <span>${task.time}</span>
-        </div>
-        <div class="task-card__meta">
-          <span class="text-positive">${task.delta.split(" ")[0]}</span>
-          <span class="text-negative">${task.delta.split(" ")[1]}</span>
-        </div>
-      </article>
-    `
-    )
-    .join("");
+  root.innerHTML = `
+    <article class="task-card">
+      <div class="task-card__title">${task.title}</div>
+      <div class="task-card__meta">
+        <span>${task.branch}</span>
+        <span>${task.time}</span>
+      </div>
+      <div class="task-card__meta">
+        <span class="${plus.startsWith("+") ? "text-positive" : ""}">${plus}</span>
+        <span class="${minus.startsWith("-") ? "text-negative" : ""}">${minus}</span>
+      </div>
+    </article>
+  `;
 }
 
 /* ---- Header + status ---- */
@@ -826,6 +830,7 @@ function renderTabsAndPanels() {
 /* ---- Render all ---- */
 
 function renderAll() {
+  renderTaskList();
   renderCenter();
   renderRightPlan();
   renderRightProgress();
@@ -1068,6 +1073,5 @@ function bindEvents() {
 
 /* ---- Init ---- */
 
-renderTaskList();
 bindEvents();
 startAnimatedFlow();
