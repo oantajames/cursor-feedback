@@ -31,7 +31,11 @@ const phaseBlueprint = [
     description: "Create routes, auth layout, and form containers.",
     eta: "2m",
     changes: { plus: 34, minus: 8 },
-    subtasks: ["Scaffold auth routes", "Create login/register pages", "Verify lint baseline"],
+    subtasks: [
+      "Add missing dependencies",
+      "Create feature modules",
+      "Dependency injection update",
+    ],
     durationMs: 7000,
     logs: [
       { kind: "phase", text: "Planning auth skeleton..." },
@@ -47,7 +51,10 @@ const phaseBlueprint = [
     description: "Implement fields, validators, and form errors.",
     eta: "3m",
     changes: { plus: 28, minus: 6 },
-    subtasks: ["Add form schema", "Wire field validation", "Handle loading + errors"],
+    subtasks: [
+      "Build login/register screens and validation",
+      "Auth state handling and guards",
+    ],
     durationMs: 8000,
     logs: [
       { kind: "phase", text: "Implementing login form..." },
@@ -63,7 +70,10 @@ const phaseBlueprint = [
     description: "Add register form, submit handling, and transitions.",
     eta: "3m",
     changes: { plus: 41, minus: 11 },
-    subtasks: ["Create register form", "Connect submit handler", "Link success to login"],
+    subtasks: [
+      "Implement onboarding screens in required order",
+      "Persist step progress and resume on relaunch",
+    ],
     durationMs: 8000,
     logs: [
       { kind: "phase", text: "Implementing register flow..." },
@@ -79,7 +89,11 @@ const phaseBlueprint = [
     description: "Run checks, summarize changes, and finalize output.",
     eta: "2m",
     changes: { plus: 17, minus: 4 },
-    subtasks: ["Run lint/tests", "Update docs", "Prepare final summary"],
+    subtasks: [
+      "Lint/tests pass",
+      "Plan and progress artifacts documented",
+      "Final UX polish and regression pass",
+    ],
     durationMs: 6000,
     logs: [
       { kind: "phase", text: "Running final checks..." },
