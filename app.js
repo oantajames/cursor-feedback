@@ -476,13 +476,15 @@ function updateCenterInPlace() {
     const showMetrics = phase.status !== "pending";
     const changes = getPhaseLiveChanges(phase);
 
-    row.className = row.className
-      .replace(/phase-item--(done|active|clickable)/g, "")
-      .trim();
-    const classes = ["phase-item", "phase-item--clickable"];
+    // Ensure all phases are visible (remove leftover reveal-hidden).
+    row.classList.remove("phase-item--reveal-hidden");
+    if (!row.classList.contains("phase-item--reveal")) {
+      row.classList.add("phase-item--reveal");
+    }
+
+    const classes = ["phase-item", "phase-item--clickable", "phase-item--reveal"];
     if (phase.status === "done") classes.push("phase-item--done");
     if (phase.status === "active") classes.push("phase-item--active");
-    if (row.classList.contains("phase-item--reveal")) classes.push("phase-item--reveal");
     row.className = classes.join(" ");
     row.dataset.phaseIndex = `${index}`;
 
@@ -494,7 +496,7 @@ function updateCenterInPlace() {
     row.querySelector("[data-ceta]").textContent = showMetrics ? formatDuration(phase.elapsedMs) : "";
   });
 
-  // Summary card
+  // Summary card — ensure it's visible (remove reveal-hidden if leftover).
   const totalChanges = getTotalLiveChanges(state.phases);
   const totalRuntime = formatDuration(state.runtimeMs);
   const completionState =
@@ -502,6 +504,10 @@ function updateCenterInPlace() {
 
   const summaryRow = root.querySelector("[data-center-summary]");
   if (summaryRow) {
+    summaryRow.classList.remove("phase-item--reveal-hidden");
+    if (!summaryRow.classList.contains("phase-item--reveal")) {
+      summaryRow.classList.add("phase-item--reveal");
+    }
     const isComplete = state.mode === "done";
     summaryRow.classList.toggle("phase-item--done", isComplete);
     summaryRow.querySelector("[data-csnode]").textContent = isComplete ? "✓" : "5";
