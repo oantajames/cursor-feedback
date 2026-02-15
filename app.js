@@ -221,6 +221,7 @@ const state = {
   agentTypeTimerId: null,
   revealIndex: 0,
   revealTimerId: null,
+  revealComplete: false,
 };
 
 /* ---- Helpers ---- */
@@ -471,12 +472,9 @@ function revealNextPhase() {
   if (hiddenItems.length > 1) {
     state.revealTimerId = setTimeout(revealNextPhase, PHASE_REVEAL_GAP_MS);
   } else {
-    // All revealed — show build button and complete transition.
-    const footer = root.querySelector(".center-plan-card__footer");
-    if (footer) {
-      footer.classList.remove("is-hidden");
-      footer.classList.add("phase-item--reveal");
-    }
+    // All revealed — mark complete and show build button.
+    state.revealComplete = true;
+    renderAll();
   }
 }
 
@@ -537,13 +535,13 @@ function updateCenterInPlace() {
   const footer = root.querySelector(".center-plan-card__footer");
   const btn = root.querySelector("#build-button-inline");
   if (btn && footer) {
-    if (state.mode === "idle") {
+    if (state.mode === "idle" && state.revealComplete) {
       footer.classList.remove("is-hidden");
       btn.disabled = false;
       btn.textContent = "Build";
     } else if (state.mode === "building") {
       footer.classList.add("is-hidden");
-    } else {
+    } else if (state.mode === "done") {
       footer.classList.remove("is-hidden");
       btn.disabled = false;
       btn.textContent = "Build again";
@@ -909,6 +907,7 @@ function resetBuildState() {
   state.promptIndex = 0;
   state.agentTypeIndex = 0;
   state.revealIndex = 0;
+  state.revealComplete = false;
 
   const threadStream = document.getElementById("thread-stream");
   if (threadStream) threadStream.removeAttribute("data-center-mounted");
@@ -920,6 +919,7 @@ function resetBuildState() {
 
 function startBuild() {
   resetBuildState();
+  state.revealComplete = true;
   state.mode = "building";
   state.activeTab = "progress";
   state.buildStartedAt = Date.now();
