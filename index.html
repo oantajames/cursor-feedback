@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cursor Dashboard Replica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="studio-shell">
+      <section class="studio-window" aria-label="Cursor dashboard replica">
+        <header class="studio-header">
+          <div class="studio-header__left">
+            <svg class="brand-logo" viewBox="0 0 128 145" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M125.081 34.4366L66.8361 0.809324C64.9658 -0.270751 62.658 -0.270751 60.7877 0.809324L2.54296 34.4366C0.970697 35.3444 0 37.0233 0 38.8416V106.651C0 108.467 0.970697 110.148 2.54296 111.056L60.7877 144.683C62.658 145.764 64.9658 145.764 66.8361 144.683L125.081 111.056C126.653 110.148 127.624 108.47 127.624 106.651V38.8416C127.624 37.026 126.653 35.3444 125.081 34.4366ZM121.422 41.5596L65.1955 138.947C64.8154 139.603 63.8119 139.335 63.8119 138.575V74.8067C63.8119 73.5325 63.131 72.354 62.0264 71.7142L6.80037 39.8287C6.14412 39.4487 6.41208 38.4451 7.17224 38.4451H119.626C121.223 38.4451 122.221 40.176 121.422 41.5596Z" fill="currentColor"></path>
+            </svg>
+            <span>Cursor Feedback</span>
+          </div>
+          <div class="studio-header__center">Cursor-Feedback-Plan-Progress</div>
+          <div class="studio-header__right" id="session-status-label">Plan</div>
+        </header>
+
+        <div class="studio-body">
+          <aside class="pane pane--left">
+            <div class="left-toolbar">
+              <input type="search" class="search-input" placeholder="Search agents" aria-label="Search agents" />
+              <button type="button" class="new-agent-btn">New Agent</button>
+            </div>
+            <div class="left-section-title">Tasks</div>
+            <div id="task-list" class="task-list"></div>
+          </aside>
+
+          <section class="pane pane--center">
+            <div class="thread-title">Login registration onboarding</div>
+            <div class="thread-subtitle">Codex 5.3 High performance</div>
+            <div class="thread-stream" id="thread-stream"></div>
+            <form class="thread-composer" action="#">
+              <textarea rows="1" placeholder="Add a follow up" aria-label="Add a follow up"></textarea>
+              <div class="thread-composer__footer">
+                <div class="thread-actions">
+                  <span class="model-chip model-chip--plain">Codex 5.3 High</span>
+                  <button type="button" class="mode-chip">
+                    <span class="mode-chip__icon" aria-hidden="true">
+                      <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5.20508 2.19238C5.00326 2.19238 4.81934 2.14355 4.65332 2.0459C4.49056 1.94499 4.35872 1.81315 4.25781 1.65039C4.16016 1.48438 4.11133 1.30046 4.11133 1.09863C4.11133 0.893555 4.16016 0.709635 4.25781 0.546875C4.35872 0.380859 4.49056 0.249023 4.65332 0.151367C4.81934 0.0504557 5.00326 0 5.20508 0C5.4069 0 5.59082 0.0504557 5.75684 0.151367C5.92285 0.249023 6.05469 0.380859 6.15234 0.546875C6.25326 0.709635 6.30371 0.893555 6.30371 1.09863C6.30371 1.30046 6.25326 1.48438 6.15234 1.65039C6.05469 1.81315 5.92285 1.94499 5.75684 2.0459C5.59082 2.14355 5.4069 2.19238 5.20508 2.19238ZM3.50098 6.49902C3.39355 6.44043 3.28451 6.37858 3.17383 6.31348C3.06315 6.24512 2.96549 6.16374 2.88086 6.06934C2.79622 5.97493 2.73926 5.85612 2.70996 5.71289C2.68392 5.56966 2.7002 5.39062 2.75879 5.17578L3.16406 3.76465C3.1901 3.67676 3.17546 3.6084 3.12012 3.55957C3.06803 3.51074 3.00456 3.48958 2.92969 3.49609L2.24609 3.54492L2.03613 4.9707C2.0166 5.13021 1.96126 5.24902 1.87012 5.32715C1.78223 5.40527 1.66667 5.43783 1.52344 5.4248C1.38346 5.41178 1.27767 5.35482 1.20605 5.25391C1.13444 5.14974 1.1084 5.0179 1.12793 4.8584L1.35742 3.0957C1.38021 2.94922 1.43717 2.83203 1.52832 2.74414C1.61947 2.65625 1.73665 2.60742 1.87988 2.59766L3.61328 2.47559C4.06901 2.44303 4.44661 2.49186 4.74609 2.62207C5.04557 2.74902 5.30924 2.96712 5.53711 3.27637L6.38672 4.44824L7.6123 3.90625C7.75553 3.84115 7.88411 3.8265 7.99805 3.8623C8.11523 3.89811 8.20638 3.98112 8.27148 4.11133C8.33333 4.24154 8.33984 4.36523 8.29102 4.48242C8.24219 4.59635 8.14616 4.68587 8.00293 4.75098L6.43555 5.44922C6.32812 5.49805 6.21745 5.50781 6.10352 5.47852C5.99284 5.44596 5.90495 5.38249 5.83984 5.28809L5.29785 4.4873C5.24577 4.41569 5.18229 4.38477 5.10742 4.39453C5.03255 4.40104 4.9821 4.44661 4.95605 4.53125L4.59473 5.80078L6.43555 7.01172C6.5332 7.07357 6.60156 7.15658 6.64062 7.26074C6.68294 7.36491 6.69434 7.4707 6.6748 7.57812C6.65527 7.68555 6.60482 7.77344 6.52344 7.8418L4.81934 9.29688C4.68262 9.41406 4.54427 9.46777 4.4043 9.45801C4.26758 9.4515 4.15527 9.39941 4.06738 9.30176C3.98275 9.2041 3.94531 9.08854 3.95508 8.95508C3.96484 8.82161 4.03646 8.69792 4.16992 8.58398L5.37109 7.55371L3.50098 6.49902ZM0.19043 10.7666C0.0830078 10.6755 0.0244141 10.555 0.0146484 10.4053C0.00488281 10.2588 0.0651042 10.1221 0.195312 9.99512L1.85547 8.33984L2.43164 6.29883C2.52279 6.40951 2.63509 6.51693 2.76855 6.62109C2.90527 6.72526 3.06803 6.82943 3.25684 6.93359L3.4375 7.03125L2.7832 8.73535C2.74089 8.83952 2.70508 8.91276 2.67578 8.95508C2.64648 8.99414 2.59766 9.04622 2.5293 9.11133L0.927734 10.6982C0.804036 10.8219 0.673828 10.8854 0.537109 10.8887C0.403646 10.8919 0.288086 10.8512 0.19043 10.7666Z" fill="currentColor"></path>
+                      </svg>
+                    </span>
+                    <span>Grind</span>
+                    <span class="mode-chip__caret">⌄</span>
+                  </button>
+                </div>
+                <div class="thread-tools">
+                  <button type="button" class="tool-icon" aria-label="Attach image">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" width="17" height="17">
+                      <path d="M2.5 2C1.67157 2 1 2.67157 1 3.5V12.5C1 13.3284 1.67157 14 2.5 14H13.5C14.3284 14 15 13.3284 15 12.5V3.5C15 2.67157 14.3284 2 13.5 2H2.5ZM2.5 3H13.5C13.7761 3 14 3.22386 14 3.5V9.293L11.3536 6.64645C11.1583 6.45118 10.8417 6.45118 10.6464 6.64645L6.5 10.793L5.35355 9.64645C5.15829 9.45118 4.84171 9.45118 4.64645 9.64645L2 12.293V3.5C2 3.22386 2.22386 3 2.5 3ZM5.5 7C6.32843 7 7 6.32843 7 5.5C7 4.67157 6.32843 4 5.5 4C4.67157 4 4 4.67157 4 5.5C4 6.32843 4.67157 7 5.5 7Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+                    </svg>
+                  </button>
+                  <button type="submit" class="icon-send" aria-label="Send">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true">
+                      <path d="m5 12 7-7 7 7"></path>
+                      <path d="M12 19V5"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <aside class="pane pane--right">
+            <div class="doc-tabs" role="tablist" aria-label="Document tabs">
+              <button class="doc-tab doc-tab--active" role="tab" aria-selected="true" data-tab="plan">Plan</button>
+              <button class="doc-tab" role="tab" aria-selected="false" data-tab="progress">Progress</button>
+            </div>
+            <article class="plan-doc" id="right-plan-panel"></article>
+            <article class="progress-doc is-hidden" id="right-progress-panel" aria-live="polite"></article>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <template id="center-plan-template">
+      <section class="center-plan-card">
+        <header class="center-plan-card__header">
+          <span>Implementation Plan</span>
+          <span class="plan-chip">4 phases</span>
+        </header>
+        <p class="center-plan-summary" id="center-plan-summary"></p>
+        <ol class="phase-list" id="center-phase-list"></ol>
+        <footer class="center-plan-card__footer">
+          <button type="button" id="build-button-inline" class="build-button">Build</button>
+        </footer>
+      </section>
+      <section class="build-stream-card" id="center-build-stream">
+        <header class="build-stream-card__header">
+          <span>Agent execution</span>
+          <span class="live-dot"></span>
+        </header>
+        <div class="build-stream-card__body" id="build-log-lines"></div>
+      </section>
+    </template>
+
+    <template id="right-plan-template">
+      <h1 id="plan-doc-title"></h1>
+      <h2>Executive Summary</h2>
+      <p id="plan-summary"></p>
+      <p class="plan-intro">The final user journey will be:</p>
+      <ol id="plan-journey-list" class="plan-number-list"></ol>
+      <p id="plan-returning-users"></p>
+      <hr class="plan-divider" />
+      <div id="plan-phase-sections"></div>
+    </template>
+
+    <template id="right-progress-template">
+      <header class="progress-header">
+        <div>
+          <h2>Agent Progress</h2>
+          <p id="runtime-label">Running for 0s</p>
+        </div>
+        <span class="plan-chip" id="active-phase-label">Phase 1</span>
+      </header>
+      <ol class="progress-timeline" id="progress-phase-list"></ol>
+      <section class="progress-footer">
+        <h3>Current step</h3>
+        <p id="current-step-text">Waiting to start build...</p>
+      </section>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
