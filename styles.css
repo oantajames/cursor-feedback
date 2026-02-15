@@ -867,7 +867,7 @@ body {
 }
 
 .progress-item--done.progress-item--summary .progress-item__node {
-  border: 2px solid rgba(var(--primary-rgb), 0.72);
+  border: 1.5px solid rgba(var(--primary-rgb), 0.72);
   background: #2c1f14;
   color: var(--primary-strong);
 }
@@ -999,8 +999,8 @@ body {
 .progress-item::after {
   content: "";
   position: absolute;
-  left: 10px;
-  top: 24px;
+  left: 9px;
+  top: 21px;
   bottom: -8px;
   width: 0;
   border-left: 1px dashed #4a4339;
@@ -1018,17 +1018,17 @@ body {
 
 .progress-item__node {
   position: absolute;
-  left: 0;
-  top: 2px;
-  width: 20px;
-  height: 20px;
+  left: 1px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   border: 1px solid #3b3b40;
   background: var(--panel-editor);
   color: #8d8d93;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 9px;
   overflow: visible;
   z-index: 2;
 }
@@ -1036,9 +1036,9 @@ body {
 .progress-item__node::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: -1.5px;
   border-radius: 999px;
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   border-top-color: rgba(var(--primary-rgb), 0.82);
   border-right-color: rgba(var(--primary-rgb), 0.82);
   opacity: 0;
@@ -1146,7 +1146,7 @@ body {
 }
 
 .progress-item--done .progress-item__node {
-  border: 2px solid rgba(var(--primary-rgb), 0.72);
+  border: 1.5px solid rgba(var(--primary-rgb), 0.72);
   background: #2c1f14;
   color: #ff945f;
 }
