@@ -6,7 +6,11 @@
 const PROMPT_TEXT =
   "Build a complete login and registration flow with Firebase email auth, form validation, error handling, and session routing. Match the existing dark UI design system.";
 
+const AGENT_RESPONSE_TEXT =
+  "I reviewed the codebase and prepared a comprehensive implementation plan. The solution covers Firebase email/password auth, full form validation with error states, session-aware routing, and a polished login/register experience that matches your dark UI design system.";
+
 const TYPEWRITER_SPEED_MS = 28;
+const AGENT_TYPE_SPEED_MS = 12;
 const THINKING_DURATION_MS = 2200;
 const PHASE_REVEAL_GAP_MS = 400;
 const PLAN_HIGHLIGHT_DURATION_MS = 2200;
@@ -184,7 +188,7 @@ const planDocument = {
 /* ---- State ---- */
 
 const state = {
-  mode: "empty", // empty | prompting | thinking | idle | building | done
+  mode: "empty", // empty | prompting | thinking | agentTyping | idle | building | done
   activeTab: "plan",
   phases: createPhaseState(),
   currentPhaseIndex: -1,
@@ -199,6 +203,8 @@ const state = {
   promptIndex: 0,
   promptTimerId: null,
   thinkingTimerId: null,
+  agentTypeIndex: 0,
+  agentTypeTimerId: null,
   revealIndex: 0,
   revealTimerId: null,
 };
@@ -309,6 +315,7 @@ function renderHeaderStatus() {
       subtitle.classList.remove("is-hidden");
       break;
     case "thinking":
+    case "agentTyping":
       status.textContent = "Thinking";
       break;
     case "idle":
@@ -358,6 +365,19 @@ function renderCenterThinking() {
   if (textarea) textarea.value = "";
 }
 
+function renderCenterAgentTyping() {
+  const root = document.getElementById("thread-stream");
+  const visibleText = escapeHtml(AGENT_RESPONSE_TEXT.slice(0, state.agentTypeIndex));
+  root.innerHTML = `
+    <div class="stream-bubble stream-bubble--user">
+      ${escapeHtml(PROMPT_TEXT)}
+    </div>
+    <div class="stream-bubble stream-bubble--agent">
+      <span>${visibleText}</span><span class="typewriter-caret"></span>
+    </div>
+  `;
+}
+
 function mountCenterPlan() {
   const root = document.getElementById("thread-stream");
   if (root.dataset.centerMounted === "true") return;
@@ -365,10 +385,14 @@ function mountCenterPlan() {
   const template = document.getElementById("center-plan-template");
   const fragment = template.content.cloneNode(true);
 
-  // Keep the user prompt bubble above the plan card.
+  // Keep the user prompt bubble and agent response above the plan card.
   const promptBubble = document.createElement("div");
   promptBubble.className = "stream-bubble stream-bubble--user";
   promptBubble.textContent = PROMPT_TEXT;
+
+  const agentBubble = document.createElement("div");
+  agentBubble.className = "stream-bubble stream-bubble--agent";
+  agentBubble.textContent = AGENT_RESPONSE_TEXT;
 
   const summary = fragment.querySelector("#center-plan-summary");
   summary.textContent = planDocument.summary;
@@ -415,6 +439,7 @@ function mountCenterPlan() {
 
   root.innerHTML = "";
   root.appendChild(promptBubble);
+  root.appendChild(agentBubble);
   root.appendChild(fragment);
   root.dataset.centerMounted = "true";
 }
@@ -534,6 +559,9 @@ function renderCenter() {
     case "thinking":
       renderCenterThinking();
       return;
+    case "agentTyping":
+      renderCenterAgentTyping();
+      return;
     default:
       // idle, building, done — use mounted in-place approach.
       mountCenterPlan();
@@ -546,7 +574,7 @@ function renderCenter() {
 function renderRightPlan() {
   const panel = document.getElementById("right-plan-panel");
   // Don't populate until plan is ready.
-  if (state.mode === "empty" || state.mode === "prompting" || state.mode === "thinking") {
+  if (state.mode === "empty" || state.mode === "prompting" || state.mode === "thinking" || state.mode === "agentTyping") {
     panel.innerHTML = '<p class="doc-subtitle" style="padding-top: 0.4rem;">Waiting for plan...</p>';
     return;
   }
@@ -820,12 +848,14 @@ function clearAllTimers() {
   clearTimeout(state.phaseTimerId);
   clearTimeout(state.promptTimerId);
   clearTimeout(state.thinkingTimerId);
+  clearTimeout(state.agentTypeTimerId);
   clearTimeout(state.revealTimerId);
   state.tickerId = null;
   state.lineTickerId = null;
   state.phaseTimerId = null;
   state.promptTimerId = null;
   state.thinkingTimerId = null;
+  state.agentTypeTimerId = null;
   state.revealTimerId = null;
 }
 
@@ -848,6 +878,7 @@ function resetBuildState() {
   state.buildLines = [];
   state.nextLineId = 1;
   state.promptIndex = 0;
+  state.agentTypeIndex = 0;
   state.revealIndex = 0;
 
   const threadStream = document.getElementById("thread-stream");
@@ -897,7 +928,26 @@ function sendPrompt() {
   // Transition: move prompt from textarea into the chat stream as a user bubble.
   state.mode = "thinking";
   renderAll();
-  state.thinkingTimerId = setTimeout(startPlanReveal, THINKING_DURATION_MS);
+  state.thinkingTimerId = setTimeout(startAgentTyping, THINKING_DURATION_MS);
+}
+
+function startAgentTyping() {
+  state.mode = "agentTyping";
+  state.agentTypeIndex = 0;
+  renderAll();
+
+  function typeNextChar() {
+    if (state.mode !== "agentTyping") return;
+    state.agentTypeIndex += 1;
+    renderCenterAgentTyping();
+    if (state.agentTypeIndex < AGENT_RESPONSE_TEXT.length) {
+      state.agentTypeTimerId = setTimeout(typeNextChar, AGENT_TYPE_SPEED_MS);
+    } else {
+      // Agent response done → reveal the plan after a brief pause.
+      state.agentTypeTimerId = setTimeout(startPlanReveal, 600);
+    }
+  }
+  state.agentTypeTimerId = setTimeout(typeNextChar, AGENT_TYPE_SPEED_MS);
 }
 
 function startPlanReveal() {

@@ -234,6 +234,27 @@ body {
   border-color: var(--border);
 }
 
+.stream-bubble--agent {
+  background: transparent;
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+  max-width: 100%;
+  color: #d0c8ba;
+  line-height: 1.55;
+}
+
+/* Typewriter blinking caret */
+.typewriter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 13px;
+  margin-left: 1px;
+  vertical-align: -2px;
+  background: var(--text);
+  animation: caretBlink 0.8s step-end infinite;
+}
+
 /* Thinking indicator with shimmer */
 .thinking-indicator {
   display: flex;
