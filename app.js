@@ -513,12 +513,21 @@ function updateCenterInPlace() {
     summaryRow.querySelector("[data-cseta]").textContent = state.mode !== "idle" ? totalRuntime : "";
   }
 
-  // Build button
+  // Build button and footer visibility.
+  const footer = root.querySelector(".center-plan-card__footer");
   const btn = root.querySelector("#build-button-inline");
-  if (btn) {
-    if (state.mode === "idle") { btn.disabled = false; btn.textContent = "Build"; }
-    else if (state.mode === "building") { btn.disabled = true; btn.textContent = "Building..."; }
-    else { btn.disabled = false; btn.textContent = "Build again"; }
+  if (btn && footer) {
+    if (state.mode === "idle") {
+      footer.classList.remove("is-hidden");
+      btn.disabled = false;
+      btn.textContent = "Build";
+    } else if (state.mode === "building") {
+      footer.classList.add("is-hidden");
+    } else {
+      footer.classList.remove("is-hidden");
+      btn.disabled = false;
+      btn.textContent = "Build again";
+    }
   }
 
   // Build stream
