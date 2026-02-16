@@ -1,0 +1,32 @@
+---
+description: Cursor Feedback project coding and UX standards
+alwaysApply: true
+---
+
+# Cursor Feedback Standards
+
+This project is a vanilla HTML/CSS/JS prototype. Keep changes simple and framework-free unless explicitly requested.
+
+## Tech and Structure
+
+- Use plain `index.html`, `styles.css`, and `app.js` patterns.
+- Do not introduce React/Next/Vite/build tooling unless asked.
+- Prefer reusable CSS classes and avoid style duplication.
+
+## UX Behavior
+
+- Preserve truthful phase state behavior: pending, active, done.
+- Keep plan/progress interactions consistent across desktop and mobile.
+- On mobile, keep header/subbar/composer fixed and only middle content scrollable.
+- Ensure `Chat`, `Plan`, and `Progress` tabs reflect visible content state.
+
+## Content and Copy
+
+- Keep README and product copy concise and professional.
+- Do not use emojis in docs/content unless explicitly requested.
+
+## Security and Open Source Hygiene
+
+- Never add or commit secrets, tokens, API keys, or credentials.
+- Keep local/deployment metadata (like `.vercel`) out of tracked files.
+- Prefer updating `.gitignore` when local artifacts appear.
