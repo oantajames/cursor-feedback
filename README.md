@@ -1,8 +1,8 @@
-# Cursor Feedback
+# Codex Feedback
 
-Cursor Feedback is a front-end prototype that explores how long-running coding agents can feel more understandable and trustworthy.
+Codex Feedback is a front-end prototype that explores how long-running coding agents can feel understandable and trustworthy.
 
-The demo reproduces a Cursor-like workspace and simulates a full agent lifecycle: prompt typing, planning, phased execution, and completion. The focus is the user experience around plan visibility, progress tracking, and navigation between plan and execution states.
+The demo reproduces a Codex-style workspace and simulates a full lifecycle: prompt typing, plan reveal, phased execution, and completion. The main focus is plan visibility, truthful progress tracking, and fast context switching between chat, plan, and progress.
 
 ## Concept
 
@@ -13,13 +13,13 @@ This project introduces a plan-to-execution UX pattern for autonomous coding flo
 - Keep state truthful (pending, active, done) with live runtime and change metrics.
 - Let users jump between plan context and execution detail quickly.
 
-The goal is to reduce "black box" behavior during long runs and improve confidence when reviewing autonomous output.
+The goal is to reduce black-box behavior during long runs and improve reviewer confidence.
 
 ## Features
 
 - Animated demo lifecycle: empty -> prompting -> thinking -> plan reveal -> build -> complete.
 - Interactive plan and progress panels with phase-level status, timings, and change counters.
-- Mobile-oriented layout with fixed app bars and bottom composer.
+- Mobile-first shell behavior with fixed app bars and bottom composer.
 - Responsive navigation for chat, plan, and progress views.
 - Vercel Analytics integration for deployed usage tracking.
 
@@ -41,15 +41,6 @@ python3 -m http.server 4173
 Then open:
 
 `http://127.0.0.1:4173`
-
-## Deploy
-
-Deploy with Vercel CLI:
-
-```bash
-npx vercel build --prod
-npx vercel deploy --prebuilt --prod
-```
 
 ## Project Structure
 
@@ -76,4 +67,4 @@ Review tracked files and recent commits before making the repository public.
 ## Open-Source Notes
 
 - This is an independent prototype for UX exploration.
-- It is not an official Cursor product or repository.
+- It is not an official OpenAI product or repository.

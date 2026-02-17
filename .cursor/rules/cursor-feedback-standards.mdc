@@ -1,9 +1,9 @@
 ---
-description: Cursor Feedback project coding and UX standards
+description: Codex Feedback project coding and UX standards
 alwaysApply: true
 ---
 
-# Cursor Feedback Standards
+# Codex Feedback Standards
 
 This project is a vanilla HTML/CSS/JS prototype. Keep changes simple and framework-free unless explicitly requested.
 

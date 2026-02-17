@@ -1,18 +1,18 @@
 /* ===================================================================
-   Cursor Feedback — Animated Plan-to-Build Demo
+   Codex Feedback — Animated Plan-to-Build Demo
    States: empty → prompting → thinking → idle → building → done
    =================================================================== */
 
 const PROMPT_TEXT =
-  "Build a complete login and registration flow with Firebase email auth, form validation, error handling, and session routing. Match the existing dark UI design system.";
+  "Rebuild this workspace as the Codex app launch experience. Remove all legacy branding, apply Codex visual styling, and keep the same plan cards plus live progress stepper behavior.";
 
 const AGENT_RESPONSE_TEXT =
-  "I reviewed the codebase and prepared a comprehensive implementation plan. The solution covers Firebase email/password auth, full form validation with error states, session-aware routing, and a polished login/register experience that matches your dark UI design system.";
+  "I reviewed the prototype and prepared a full Codex adaptation plan. I will retheme the interface to a Codex-style visual system, rewrite the scenario copy, preserve the phased execution lifecycle, and keep the card and progress stepper interactions fully truthful.";
 
 const DEFAULT_THREAD_TITLE = "New implementation request";
 const DEFAULT_THREAD_SUBTITLE = "Waiting for your prompt";
-const ACTIVE_THREAD_TITLE = "Login registration onboarding";
-const ACTIVE_THREAD_SUBTITLE = "Codex 5.3 High performance";
+const ACTIVE_THREAD_TITLE = "Codex launch workspace polish";
+const ACTIVE_THREAD_SUBTITLE = "GPT-5.3-Codex · High";
 
 const TYPEWRITER_SPEED_MS = 28;
 const AGENT_TYPE_SPEED_MS = 12;
@@ -23,186 +23,183 @@ const RIGHT_PANE_REVEAL_DELAY_MS = 220;
 
 const DEFAULT_TASK = {
   title: "New implementation request",
-  branch: "cursor/new-request",
+  branch: "codex/new-request",
   delta: "— —",
   time: "draft",
 };
 
 const ACTIVE_TASK = {
-  title: "Login registration onboarding",
-  branch: "cursor/login-flow-demo",
+  title: "Codex launch workspace polish",
+  branch: "codex/launch-ui-refresh",
   delta: "+148 -19",
   time: "now",
 };
 
 const phaseBlueprint = [
   {
-    id: "phase-auth",
-    title: "Phase 1: Auth skeleton",
-    description: "Create routes, auth layout, and form containers.",
+    id: "phase-foundation",
+    title: "Phase 1: Codex visual foundation",
+    description: "Retheme shell colors, typography, and atmospheric surfaces.",
     eta: "2m",
-    changes: { plus: 34, minus: 8 },
+    changes: { plus: 30, minus: 12 },
     subtasks: [
-      "Add missing dependencies",
-      "Create feature modules",
-      "Dependency injection update",
+      "Define Codex token palette",
+      "Refine shell chrome and panes",
+      "Stabilize responsive spacing",
     ],
     durationMs: 7000,
     logs: [
-      { kind: "phase", text: "Planning auth skeleton..." },
-      { kind: "code", text: "create file app/auth/layout.tsx" },
-      { kind: "code", text: "create file app/auth/login/page.tsx" },
-      { kind: "code", text: "create file app/auth/register/page.tsx" },
-      { kind: "git", text: "$ npm run lint -- app/auth" },
+      { kind: "phase", text: "Bootstrapping Codex visual foundation..." },
+      { kind: "code", text: "update root color tokens for Codex surfaces" },
+      { kind: "code", text: "tune pane elevations and border rhythm" },
+      { kind: "code", text: "refine shell spacing and typography scale" },
+      { kind: "git", text: "$ npm run lint -- styles.css" },
     ],
   },
   {
-    id: "phase-login",
-    title: "Phase 2: Login form + validation",
-    description: "Implement fields, validators, and form errors.",
+    id: "phase-content",
+    title: "Phase 2: Scenario and flow rewrite",
+    description: "Replace auth-specific story with Codex launch workflow copy.",
     eta: "3m",
-    changes: { plus: 28, minus: 6 },
+    changes: { plus: 26, minus: 8 },
     subtasks: [
-      "Build login/register screens and validation",
-      "Auth state handling and guards",
+      "Rewrite prompt and planning narrative",
+      "Align phase labels and execution logs",
     ],
     durationMs: 8000,
     logs: [
-      { kind: "phase", text: "Implementing login form..." },
-      { kind: "code", text: "add zod schema: email + password" },
-      { kind: "code", text: "wire useForm() with resolver" },
-      { kind: "code", text: "add inline validation + disabled submit state" },
-      { kind: "git", text: "$ npm test -- auth/login-form.test.tsx" },
+      { kind: "phase", text: "Rewriting thread narrative for Codex..." },
+      { kind: "code", text: "update prompt and agent response constants" },
+      { kind: "code", text: "rewrite planDocument for Codex launch workflow" },
+      { kind: "code", text: "sync phase subtitles and task card labels" },
+      { kind: "git", text: "$ npm run lint -- app.js" },
     ],
   },
   {
-    id: "phase-register",
-    title: "Phase 3: Register flow",
-    description: "Add register form, submit handling, and transitions.",
+    id: "phase-cards",
+    title: "Phase 3: Card system and stepper polish",
+    description: "Apply Codex card language while preserving truthful progress.",
     eta: "3m",
-    changes: { plus: 41, minus: 11 },
+    changes: { plus: 38, minus: 10 },
     subtasks: [
-      "Implement onboarding screens in required order",
-      "Persist step progress and resume on relaunch",
+      "Refine plan cards and metric chips",
+      "Polish active/done stepper states",
     ],
     durationMs: 8000,
     logs: [
-      { kind: "phase", text: "Implementing register flow..." },
-      { kind: "code", text: "add confirm-password field and checks" },
-      { kind: "code", text: "link register success -> login page" },
-      { kind: "code", text: "style parity with login components" },
-      { kind: "git", text: "$ npm run test -- auth/register-flow.test.tsx" },
+      { kind: "phase", text: "Polishing Codex plan and progress cards..." },
+      { kind: "code", text: "upgrade card shadows and rounded geometry" },
+      { kind: "code", text: "retune stepper nodes, rails, and status badges" },
+      { kind: "code", text: "improve build stream card readability" },
+      { kind: "git", text: "$ npm run test -- progress-stepper" },
     ],
   },
   {
-    id: "phase-polish",
-    title: "Phase 4: Polish + handoff",
-    description: "Run checks, summarize changes, and finalize output.",
+    id: "phase-handoff",
+    title: "Phase 4: Verification and handoff",
+    description: "Run checks, remove legacy naming, and finalize review output.",
     eta: "2m",
-    changes: { plus: 17, minus: 4 },
+    changes: { plus: 18, minus: 5 },
     subtasks: [
-      "Lint/tests pass",
-      "Plan and progress artifacts documented",
-      "Final UX polish and regression pass",
+      "Validate mobile tabs and fixed composer",
+      "Confirm naming cleanup across docs",
+      "Prepare final build summary",
     ],
     durationMs: 6000,
     logs: [
-      { kind: "phase", text: "Running final checks..." },
-      { kind: "git", text: "$ npm run lint && npm run test" },
-      { kind: "code", text: "update docs/auth-flow.md with setup notes" },
+      { kind: "phase", text: "Running final Codex verification..." },
+      { kind: "git", text: "$ node --check app.js" },
+      { kind: "code", text: "update README with Codex Feedback positioning" },
       { kind: "git", text: "$ git status --short" },
-      { kind: "phase", text: "Preparing final summary for review." },
+      { kind: "phase", text: "Preparing Codex handoff summary." },
     ],
   },
 ];
 
 const planDocument = {
-  title: "Implementation Plan - Login/Registration/Splash + Full Onboarding Flow",
+  title: "Implementation Plan - Codex App Launch UI and Progress Experience",
   summary:
-    "We will implement a production-ready authentication flow that matches the provided dark UI design system. The plan includes Firebase email/password authentication, a clear login/register experience, robust validation and error states, and reliable user-session routing.",
+    "We will transform this prototype into a Codex-focused experience inspired by the OpenAI Codex product design language. The implementation preserves the existing plan-to-build lifecycle while updating copy, visual tokens, and card-based progress storytelling.",
   journey: [
-    "Splash",
-    "First-time intro slides (only once per install/session memory)",
-    "Get Started",
-    "Login/Register (Firebase email auth)",
-    "First-time onboarding steps (name, phone, mocked OTP, permissions, vehicle, home location, dynamic quiz)",
-    "Final screen with logout",
+    "Compose a Codex-focused implementation request",
+    "Watch the assistant reason and reveal the implementation plan",
+    "Review phase cards and launch the build",
+    "Track truthful active and done transitions in the stepper",
+    "Inspect runtime and file change signals",
+    "Finish with a complete handoff summary",
   ],
   returningUsers:
-    "Returning users will be routed intelligently based on auth state and onboarding completion state.",
+    "Returning users should immediately see the same Codex workspace context with synchronized Chat, Plan, and Progress tabs across desktop and mobile.",
   phases: [
     {
-      title: "Phase 1 - Foundation & Architecture Setup",
+      title: "Phase 1 - Codex Visual Foundation",
       tasks: [
         {
-          label: "Add missing dependencies",
+          label: "Establish Codex-inspired design tokens",
           items: [
-            "`firebase_auth` for email auth.",
-            "`shared_preferences` for local first-time intro persistence.",
-            "`video_player` for the \"Let's get to know each other\" media screen.",
-            "`permission_handler` for runtime camera/location permissions.",
+            "Define a neutral-dark palette with high-contrast text layers.",
+            "Add subtle ambient gradients that mirror Codex page mood.",
+            "Normalize card borders, corner radii, and surface elevations.",
           ],
         },
         {
-          label: "Create feature modules (clean architecture style)",
+          label: "Refine application shell structure",
           items: [
-            "`features/auth`",
-            "`features/onboarding`",
-            "`features/app_flow` (or equivalent startup decision feature)",
-            "`features/account` (final screen/logout)",
-          ],
-        },
-        {
-          label: "Dependency injection update",
-          items: [
-            "Register FirebaseAuth.",
-            "Register auth/onboarding/user repositories and their data sources.",
-            "Register cubits/view-models for new flow.",
+            "Preserve left task rail, center stream, and right document pane.",
+            "Keep desktop and mobile layout rules unchanged.",
+            "Ensure fixed header/subbar/composer behavior on mobile.",
           ],
         },
       ],
     },
     {
-      title: "Phase 2 - Authentication Flow",
+      title: "Phase 2 - Codex Narrative Rewrite",
       tasks: [
         {
-          label: "Build login/register screens and validation",
+          label: "Replace legacy implementation story",
           items: [
-            "Form validation and error states.",
-            "Firebase email/password sign-in and sign-up.",
-            "Loading states and disabled submit handling.",
+            "Update prompt, assistant response, and task metadata text.",
+            "Rewrite phase labels, logs, and summary content for Codex.",
+            "Remove all legacy user-facing branding references.",
           ],
         },
         {
-          label: "Auth state handling and guards",
+          label: "Align plan and progress language",
           items: [
-            "Route by auth state at app startup.",
-            "Redirect incomplete users into onboarding.",
-          ],
-        },
-      ],
-    },
-    {
-      title: "Phase 3 - Full Onboarding Pipeline",
-      tasks: [
-        {
-          label: "Implement onboarding screens in required order",
-          items: [
-            "Name, phone, mocked OTP, permissions, vehicle, home location, dynamic quiz.",
-            "Persist step progress and resume on relaunch.",
+            "Keep pending/active/done semantics truthful.",
+            "Keep runtime and change counters visible and consistent.",
           ],
         },
       ],
     },
     {
-      title: "Phase 4 - Finalization & QA",
+      title: "Phase 3 - Card and Stepper Enhancements",
       tasks: [
         {
-          label: "Stabilize and handoff",
+          label: "Upgrade card system in Codex style",
           items: [
-            "Lint/tests pass.",
-            "Plan and progress artifacts are documented.",
-            "Final UX polish and regression pass.",
+            "Polish plan cards, build stream, and chip hierarchy.",
+            "Use consistent spacing and reusable component classes.",
+          ],
+        },
+        {
+          label: "Refine progress stepper presentation",
+          items: [
+            "Improve active rings, completed marks, and connector rails.",
+            "Retain the same state transitions and ordering logic.",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Phase 4 - QA and Handoff",
+      tasks: [
+        {
+          label: "Validate implementation integrity",
+          items: [
+            "Run static checks and naming audits.",
+            "Confirm tab behavior across desktop and mobile.",
+            "Prepare final commit-ready handoff summary.",
           ],
         },
       ],
@@ -1022,7 +1019,7 @@ function startBuild() {
   state.activeTab = "progress";
   if (isMobileViewport()) state.mobileView = "progress";
   state.buildStartedAt = Date.now();
-  pushBuildLine("git", '$ agent -p "Implement login flow in four phases"');
+  pushBuildLine("git", '$ codex -p "Implement Codex UI launch refresh in four phases"');
   setActivePhase(0);
   state.tickerId = setInterval(tickRuntime, 1000);
   state.lineTickerId = setInterval(pumpBuildLine, 650);
