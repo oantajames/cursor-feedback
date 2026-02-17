@@ -1,29 +1,29 @@
 :root {
-  --bg: #070c14;
-  --panel: #0c131e;
-  --panel-elev: #111b2a;
-  --panel-editor: #0e1623;
-  --panel-card: #131f30;
-  --border: #223349;
-  --border-soft: #1b2a3c;
-  --text: #e5eefc;
-  --text-muted: #9caec6;
-  --text-dim: #7e90a8;
-  --primary: #6eb6ff;
-  --primary-rgb: 110, 182, 255;
-  --primary-strong: #b8dcff;
-  --grind-orange: #8bbdf6;
-  --grind-orange-rgb: 139, 189, 246;
-  --grind-orange-strong: #cce4ff;
+  --bg: #000000;
+  --panel: #050505;
+  --panel-elev: #111111;
+  --panel-editor: #080808;
+  --panel-card: #0f0f0f;
+  --border: #262626;
+  --border-soft: #1c1c1c;
+  --text: #f2f2f2;
+  --text-muted: #a6a6a6;
+  --text-dim: #808080;
+  --primary: #f3f3f3;
+  --primary-rgb: 243, 243, 243;
+  --primary-strong: #ffffff;
+  --grind-orange: #d9d9d9;
+  --grind-orange-rgb: 217, 217, 217;
+  --grind-orange-strong: #ffffff;
   --positive: #6ed3a8;
   --negative: #f08b9c;
   --center-content-max: 980px;
   --chat-bubble-max: 720px;
   --thread-side-padding: 60px;
   --scrollbar-size: 10px;
-  --scrollbar-track: #0f1724;
-  --scrollbar-thumb: #344d6c;
-  --scrollbar-thumb-hover: #48698f;
+  --scrollbar-track: #0e0e0e;
+  --scrollbar-thumb: #3a3a3a;
+  --scrollbar-thumb-hover: #555555;
 }
 
 *,
@@ -40,8 +40,8 @@ body {
 
 body {
   background:
-    radial-gradient(1000px 620px at 8% 0%, rgba(126, 154, 255, 0.15), transparent 60%),
-    radial-gradient(860px 540px at 92% -8%, rgba(147, 198, 255, 0.14), transparent 58%),
+    radial-gradient(980px 620px at 8% 0%, rgba(255, 255, 255, 0.08), transparent 62%),
+    radial-gradient(900px 560px at 92% -8%, rgba(255, 255, 255, 0.06), transparent 60%),
     var(--bg);
   color: var(--text);
   font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
@@ -59,9 +59,9 @@ body {
   height: min(840px, calc(100vh - 2rem));
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(14, 23, 35, 0.96), rgba(11, 18, 29, 0.98));
+  background: linear-gradient(180deg, rgba(8, 8, 8, 0.98), rgba(3, 3, 3, 0.99));
   overflow: hidden;
-  box-shadow: 0 32px 96px rgba(2, 9, 18, 0.58);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.75);
   position: relative;
 }
 
@@ -78,7 +78,7 @@ body {
   width: 460px;
   height: 460px;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, rgba(153, 185, 255, 0.34), rgba(105, 145, 226, 0.05) 68%, transparent 74%);
+  background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 68%, transparent 74%);
   filter: blur(8px);
 }
 
@@ -87,7 +87,7 @@ body {
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(107, 166, 255, 0.22), rgba(107, 166, 255, 0.04) 62%, transparent 72%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 62%, transparent 72%);
   filter: blur(6px);
 }
 
@@ -100,28 +100,28 @@ body {
   align-items: center;
   font-size: 11px;
   color: var(--text-dim);
-  background: rgba(8, 13, 22, 0.82);
+  background: rgba(0, 0, 0, 0.62);
   backdrop-filter: blur(6px);
   position: relative;
   z-index: 1;
 }
 
 .studio-header__center {
-  color: #8da4bf;
+  color: #a2a2a2;
 }
 
 .studio-header__left {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  color: #dce9f8;
+  color: #ececec;
 }
 
 .brand-logo {
   width: 13px;
   height: 13px;
   display: block;
-  color: #8ec2ff;
+  color: #f0f0f0;
 }
 
 .studio-header__right {
@@ -138,7 +138,7 @@ body {
   min-height: 50px;
   align-items: center;
   padding: 0 0.5rem;
-  background: rgba(10, 17, 27, 0.9);
+  background: rgba(0, 0, 0, 0.72);
   position: relative;
   z-index: 1;
 }
@@ -149,7 +149,7 @@ body {
   height: 34px;
   border: 0;
   background: transparent;
-  color: #8fa4be;
+  color: #a7a7a7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -169,7 +169,7 @@ body {
 }
 
 .mobile-left-tab:hover {
-  color: #b8d4f4;
+  color: #e8e8e8;
 }
 
 .mobile-subbar .doc-tab {
@@ -216,7 +216,8 @@ body {
 }
 
 .pane--left {
-  background: rgba(12, 19, 30, 0.82);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
   padding: 0.55rem 0.5rem;
   display: flex;
   flex-direction: column;
@@ -267,9 +268,9 @@ body {
 .task-card {
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(22, 32, 48, 0.9), rgba(18, 28, 41, 0.94));
+  background: linear-gradient(180deg, rgba(18, 18, 18, 0.88), rgba(10, 10, 10, 0.9));
   padding: 0.55rem;
-  box-shadow: inset 0 1px 0 rgba(161, 196, 241, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .task-card__title {
@@ -288,7 +289,7 @@ body {
 }
 
 .pane--center {
-  background: rgba(14, 22, 35, 0.9);
+  background: rgba(5, 5, 5, 0.94);
   display: flex;
   flex-direction: column;
 }
@@ -327,7 +328,7 @@ body {
 .stream-bubble {
   margin-bottom: 0.6rem;
   max-width: min(100%, var(--chat-bubble-max));
-  background: rgba(142, 183, 255, 0.07);
+  background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--border-soft);
   color: #c8d8ec;
   border-radius: 12px;
@@ -376,7 +377,7 @@ body {
   background: linear-gradient(
     90deg,
     var(--text-dim) 0%,
-    #d9e9ff 40%,
+    #f0f0f0 40%,
     var(--text-dim) 80%
   );
   background-size: 200% 100%;
@@ -465,7 +466,7 @@ body {
   margin: 0.7rem auto;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: rgba(12, 20, 33, 0.92);
+  background: rgba(0, 0, 0, 0.78);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
 }
 
@@ -486,7 +487,7 @@ body {
 }
 
 .thread-composer textarea::placeholder {
-  color: #8399b1;
+  color: #8a8a8a;
   letter-spacing: normal;
 }
 
@@ -623,8 +624,8 @@ body {
   height: 28px;
   border-radius: 999px;
   border: 0;
-  background: linear-gradient(180deg, #8ec6ff, #6faef2);
-  color: #0f1a29;
+  background: linear-gradient(180deg, #f5f5f5, #cfcfcf);
+  color: #111111;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -637,7 +638,8 @@ body {
 }
 
 .pane--right {
-  background: var(--panel);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
   display: grid;
   grid-template-rows: 34px 1fr;
   opacity: 0;
