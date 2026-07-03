@@ -210,14 +210,183 @@ const planDocument = {
   ],
 };
 
+/* ---- Profile demo data ---- */
+
+const HEATMAP_COLS = 53;
+const HEATMAP_ROWS = 7;
+const CHART_POINTS = 48;
+
+const profileData = {
+  user: {
+    name: "James Oanta",
+    handle: "jameso",
+    initials: "JO",
+    joinedDaysAgo: 545,
+    tier: "Ultra",
+    badge: "Cursor Ambassador",
+  },
+  stats: [
+    { label: "Longest Agent", value: "4.4h" },
+    { label: "Agents", value: "125" },
+    { label: "Longest Streak", value: "17d" },
+    { label: "Current Streak", value: "0d" },
+  ],
+  social: [
+    { id: "x", label: "jamesoanta", href: "https://x.com/jamesoanta" },
+    { id: "github", label: "oantajames", href: "https://github.com/oantajames" },
+  ],
+  models: [
+    { name: "Composer 2.5", icon: "C", rank: 1 },
+    { name: "Claude Opus 4.7", icon: "AI", rank: 2 },
+    { name: "Claude Opus 4.8", icon: "AI", rank: 3 },
+  ],
+  tokensTotal: "675.1M tokens",
+  agentsTotal: "125 agents",
+  agentsLegend: { local: 107, cloud: 18 },
+};
+
+function heatmapLevel(col, row) {
+  const seed = ((col * 7 + row) * 9301 + 49297) % 233280;
+  const r = seed / 233280;
+  if (col > 34) return 0;
+  if (col > 28) return r > 0.82 ? 1 : 0;
+  if (r < 0.22) return 0;
+  if (r < 0.45) return 1;
+  if (r < 0.68) return 2;
+  if (r < 0.86) return 3;
+  return 4;
+}
+
+function generateHeatmapData() {
+  const cells = [];
+  for (let col = 0; col < HEATMAP_COLS; col += 1) {
+    for (let row = 0; row < HEATMAP_ROWS; row += 1) {
+      cells.push(heatmapLevel(col, row));
+    }
+  }
+  return cells;
+}
+
+function generateTokensSeries() {
+  const points = [];
+  for (let i = 0; i < CHART_POINTS; i += 1) {
+    const t = i / (CHART_POINTS - 1);
+    const wave = Math.sin(t * Math.PI * 3.2) * 0.18;
+    const spike = i === 12 || i === 28 || i === 40 ? 0.35 : 0;
+    const base = 0.25 + t * 0.35 + wave + spike;
+    points.push(Math.min(1, Math.max(0.08, base)));
+  }
+  return points;
+}
+
+function generateAgentsSeries() {
+  const bars = [];
+  for (let i = 0; i < CHART_POINTS; i += 1) {
+    const t = i / (CHART_POINTS - 1);
+    const cloud = 0.12 + Math.sin(t * Math.PI * 2.5) * 0.06 + (i % 7 === 0 ? 0.08 : 0);
+    const local = 0.35 + Math.cos(t * Math.PI * 1.8) * 0.12 + (i % 5 === 0 ? 0.1 : 0);
+    bars.push({
+      cloud: Math.min(0.45, Math.max(0.08, cloud)),
+      local: Math.min(0.85, Math.max(0.2, local)),
+    });
+  }
+  return bars;
+}
+
+const profileHeatmapData = generateHeatmapData();
+const profileTokensSeries = generateTokensSeries();
+const profileAgentsSeries = generateAgentsSeries();
+
+/* ---- Agent window demo data ---- */
+
+const agentWindowData = [
+  {
+    name: "aldie",
+    items: [
+      "iOS design system with glassmorphism",
+      "Skills and projects display",
+      "Article number on warranty card",
+    ],
+    seeMore: true,
+  },
+  {
+    name: "Cafe Cursor",
+    items: [
+      "Skills and projects display",
+      "Article number on warranty card",
+      "iOS design system with glassmorphism",
+    ],
+    seeMore: true,
+  },
+  {
+    name: "cv",
+    items: [
+      "Article number on warranty card",
+      "iOS design system with glassmorphism",
+      "Skills and projects display",
+    ],
+    seeMore: true,
+  },
+  {
+    name: "Cursor-Feedback",
+    items: [
+      "iOS design system with glassmorphism",
+      "Skills and projects display",
+      "Article number on warranty card",
+    ],
+    seeMore: true,
+  },
+  {
+    name: "casa-peia",
+    items: [
+      "Skills and projects display",
+      "Article number on warranty card",
+      "iOS design system with glassmorphism",
+    ],
+    seeMore: true,
+  },
+  {
+    name: "Treehouse-MCP",
+    items: [
+      "Article number on warranty card",
+      "iOS design system with glassmorphism",
+      "Skills and projects display",
+    ],
+    seeMore: true,
+  },
+  {
+    name: "Omni-5ToGgo-Bitbucket",
+    items: [
+      "iOS design system with glassmorphism",
+      "Skills and projects display",
+      "Article number on warranty card",
+    ],
+    seeMore: true,
+  },
+];
+
+let agentWindowMounted = false;
+
+const HEATMAP_MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const HEATMAP_DAYS = ["M", "T", "W", "T", "F", "S", "S"];
+
+const SOCIAL_ICONS = {
+  x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 6.8L14.2 2h-1.1L9 6.1 5.6 2H2l4.9 6.9L2 14.2h1.1l4.2-4.8L10.4 14.2H14L9.5 6.8zm-1.4 1.6l-.5-.7L3.6 2.9h1.7l3.2 4.5.5.7 4.2 5.9h-1.7L8.1 8.4z" fill="currentColor"/></svg>',
+  github: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 0 0-2.06 12.67c.325.06.445-.14.445-.31v-1.1c-1.81.39-2.19-.78-2.19-.78-.3-.75-.72-.95-.72-.95-.59-.4.04-.39.04-.39.65.05 1 .67 1 .67.58.99 1.52.7 1.89.54.06-.42.23-.7.42-.86-1.44-.16-2.96-.72-2.96-3.22 0-.71.25-1.29.67-1.75-.07-.16-.29-.82.06-1.7 0 0 .55-.18 1.8.67a6.24 6.24 0 0 1 1.64-.22c.56 0 1.12.07 1.64.22 1.25-.85 1.8-.67 1.8-.67.35.88.13 1.54.06 1.7.42.46.67 1.04.67 1.75 0 2.51-1.53 3.06-2.98 3.22.23.2.44.58.44 1.17v1.73c0 .17.12.37.45.31A6.5 6.5 0 0 0 8 1.5z" fill="currentColor"/></svg>',
+};
+
+let profileMounted = false;
+
 /* ---- State ---- */
 
 const state = {
   mode: "empty", // empty | prompting | thinking | agentTyping | idle | building | done
+  activeView: "workspace", // workspace | profile
   activeTab: "progress",
   rightPaneVisible: false,
   mobileView: "chat", // chat | plan | progress
   mobileLeftPaneOpen: false,
+  referralDismissed: false,
   phases: createPhaseState(),
   currentPhaseIndex: -1,
   buildStartedAt: null,
@@ -892,9 +1061,256 @@ function renderTabsAndPanels() {
   document.getElementById("right-progress-panel").classList.toggle("is-hidden", effectivePanelTab !== "progress");
 }
 
+/* ---- Profile rendering ---- */
+
+function renderReferralBanner() {
+  const banner = document.getElementById("referral-banner");
+  if (banner) banner.classList.toggle("is-hidden", state.referralDismissed);
+}
+
+function renderHeatmap(container) {
+  const monthLabels = HEATMAP_MONTHS.map(
+    (label) => `<span>${escapeHtml(label)}</span>`
+  ).join("");
+  const dayLabels = HEATMAP_DAYS.map(
+    (label) => `<span>${escapeHtml(label)}</span>`
+  ).join("");
+
+  const cells = profileHeatmapData
+    .map((level) => {
+      const levelClass = level > 0 ? ` heatmap-cell--level-${level}` : "";
+      return `<span class="heatmap-cell${levelClass}" aria-hidden="true"></span>`;
+    })
+    .join("");
+
+  container.innerHTML = `
+    <div class="heatmap-layout">
+      <div class="heatmap-days">${dayLabels}</div>
+      <div class="heatmap-main">
+        <div class="heatmap-months">${monthLabels}</div>
+        <div class="heatmap-grid">${cells}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderLineChart(container, series) {
+  const width = 800;
+  const height = 100;
+  const padX = 4;
+  const padY = 8;
+  const innerW = width - padX * 2;
+  const innerH = height - padY * 2;
+
+  const coords = series.map((value, index) => {
+    const x = padX + (index / (series.length - 1)) * innerW;
+    const y = padY + innerH - value * innerH;
+    return [x, y];
+  });
+
+  const linePath = coords
+    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(" ");
+
+  const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)} ${(padY + innerH).toFixed(1)} L${coords[0][0].toFixed(1)} ${(padY + innerH).toFixed(1)} Z`;
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Token usage over time">
+      <defs>
+        <linearGradient id="tokens-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(245, 78, 0, 0.35)"/>
+          <stop offset="100%" stop-color="rgba(245, 78, 0, 0)"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#tokens-fill)"/>
+      <path d="${linePath}" fill="none" stroke="#f54e00" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function renderStackedBarChart(container, series) {
+  const width = 800;
+  const height = 100;
+  const padX = 2;
+  const padY = 4;
+  const innerW = width - padX * 2;
+  const innerH = height - padY * 2;
+  const barGap = 2;
+  const barWidth = (innerW - barGap * (series.length - 1)) / series.length;
+
+  const bars = series
+    .map((entry, index) => {
+      const x = padX + index * (barWidth + barGap);
+      const cloudH = entry.cloud * innerH;
+      const localH = entry.local * innerH;
+      const cloudY = padY + innerH - cloudH;
+      const localY = cloudY - localH;
+      return `
+        <rect x="${x.toFixed(2)}" y="${cloudY.toFixed(2)}" width="${barWidth.toFixed(2)}" height="${cloudH.toFixed(2)}" fill="#f54e00" rx="0.5"/>
+        <rect x="${x.toFixed(2)}" y="${localY.toFixed(2)}" width="${barWidth.toFixed(2)}" height="${localH.toFixed(2)}" fill="#6b4220" rx="0.5"/>
+      `;
+    })
+    .join("");
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Agent usage over time">
+      ${bars}
+    </svg>
+  `;
+}
+
+function mountProfile() {
+  const profileView = document.getElementById("profile-view");
+  const template = document.getElementById("profile-view-template");
+  if (!profileView || !template || profileMounted) return;
+
+  profileView.appendChild(template.content.cloneNode(true));
+  profileMounted = true;
+
+  const { user, stats, social, models, tokensTotal, agentsTotal, agentsLegend } = profileData;
+
+  document.getElementById("profile-joined").textContent = `Joined ${user.joinedDaysAgo} days ago`;
+  document.getElementById("profile-social").innerHTML = social
+    .map(
+      (item) => `
+        <li>
+          <a class="profile-social__link" href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer">
+            ${SOCIAL_ICONS[item.id] || ""}
+            ${escapeHtml(item.label)}
+          </a>
+        </li>
+      `
+    )
+    .join("");
+
+  document.getElementById("profile-avatar").textContent = user.initials;
+  document.getElementById("profile-name").textContent = user.name;
+  document.getElementById("profile-handle").textContent = `@${user.handle}`;
+
+  document.getElementById("profile-stats").innerHTML = stats
+    .map(
+      (stat) => `
+        <div class="profile-stat">
+          <span class="profile-stat__label">${escapeHtml(stat.label)}</span>
+          <span class="profile-stat__value">${escapeHtml(stat.value)}</span>
+        </div>
+      `
+    )
+    .join("");
+
+  renderHeatmap(document.getElementById("profile-heatmap"));
+
+  document.getElementById("profile-models").innerHTML = models
+    .map(
+      (model) => `
+        <article class="profile-model-card">
+          <span class="profile-model-card__rank">${model.rank}</span>
+          <span class="profile-model-card__icon">${escapeHtml(model.icon)}</span>
+          <span class="profile-model-card__name">${escapeHtml(model.name)}</span>
+        </article>
+      `
+    )
+    .join("");
+
+  document.getElementById("profile-tokens-total").textContent = tokensTotal;
+  renderLineChart(document.getElementById("profile-tokens-chart"), profileTokensSeries);
+
+  document.getElementById("profile-agents-total").textContent = agentsTotal;
+  document.getElementById("profile-agents-legend").innerHTML = `
+    <span class="profile-legend__item">
+      <span class="profile-legend__swatch profile-legend__swatch--local"></span>
+      Local (${agentsLegend.local})
+    </span>
+    <span class="profile-legend__item">
+      <span class="profile-legend__swatch profile-legend__swatch--cloud"></span>
+      Cloud (${agentsLegend.cloud})
+    </span>
+  `;
+  renderStackedBarChart(document.getElementById("profile-agents-chart"), profileAgentsSeries);
+}
+
+function mountAgentWindow() {
+  const repoList = document.getElementById("agent-repo-list");
+  if (!repoList || agentWindowMounted) return;
+
+  repoList.innerHTML = agentWindowData
+    .map(
+      (repo) => `
+        <section class="agent-repo-group">
+          <h3 class="agent-repo-name">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5A1 1 0 0 1 3.5 3.5h3.2l1.3 1.3h5.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-7z" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linejoin="round"/></svg>
+            ${escapeHtml(repo.name)}
+          </h3>
+          <ul class="agent-recent-list">
+            ${repo.items
+              .map(
+                (item) => `
+                  <li class="agent-recent-item">
+                    <span class="agent-recent-item__dot" aria-hidden="true"></span>
+                    <span class="agent-recent-item__label">${escapeHtml(item)}</span>
+                  </li>
+                `
+              )
+              .join("")}
+            ${
+              repo.seeMore
+                ? `<li><button type="button" class="agent-see-more">See more</button></li>`
+                : ""
+            }
+          </ul>
+        </section>
+      `
+    )
+    .join("");
+
+  agentWindowMounted = true;
+}
+
+function renderActiveView() {
+  const isProfile = state.activeView === "profile";
+  const isAgentWindow = state.activeView === "agentWindow";
+  const studioBody = document.querySelector(".studio-body");
+  const profileView = document.getElementById("profile-view");
+  const agentWindowView = document.getElementById("agent-window-view");
+  const mobileSubbar = document.getElementById("mobile-subbar");
+  const studioHeader = document.querySelector(".studio-header");
+  const headerTitle = document.getElementById("header-thread-title");
+
+  if (!profileMounted) mountProfile();
+  if (!agentWindowMounted) mountAgentWindow();
+
+  if (studioBody) studioBody.classList.toggle("is-hidden", isProfile || isAgentWindow);
+  if (profileView) profileView.classList.toggle("is-hidden", !isProfile);
+  if (agentWindowView) agentWindowView.classList.toggle("is-hidden", !isAgentWindow);
+  if (mobileSubbar) mobileSubbar.classList.toggle("is-hidden", isProfile || isAgentWindow);
+  if (studioHeader) studioHeader.classList.toggle("is-hidden", isAgentWindow);
+
+  if (headerTitle) {
+    if (isProfile) {
+      headerTitle.textContent = profileData.user.name;
+    } else if (!isAgentWindow) {
+      headerTitle.textContent = getHeaderTitle();
+    }
+  }
+
+  if (isProfile || isAgentWindow) {
+    state.mobileLeftPaneOpen = false;
+    renderTabsAndPanels();
+  }
+}
+
+function getHeaderTitle() {
+  if (state.mode === "empty") return DEFAULT_THREAD_TITLE;
+  return ACTIVE_THREAD_TITLE;
+}
+
 /* ---- Render all ---- */
 
 function renderAll() {
+  renderReferralBanner();
+  renderActiveView();
+  if (state.activeView === "profile" || state.activeView === "agentWindow") return;
+
   renderTaskList();
   renderCenter();
   renderRightPlan();
@@ -1175,13 +1591,71 @@ function bindEvents() {
   });
 
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMobileLeftPane();
+    if (event.key === "Escape") {
+      if (state.activeView === "profile" || state.activeView === "agentWindow") {
+        state.activeView = "workspace";
+        renderAll();
+        return;
+      }
+      closeMobileLeftPane();
+    }
   });
 
   document.querySelector(".thread-composer").addEventListener("submit", (e) => e.preventDefault());
+
+  const sidebarUserBtn = document.getElementById("sidebar-user-btn");
+  if (sidebarUserBtn) {
+    sidebarUserBtn.addEventListener("click", () => {
+      state.activeView = "profile";
+      state.mobileLeftPaneOpen = false;
+      renderAll();
+    });
+  }
+
+  const newAgentBtn = document.querySelector(".new-agent-btn");
+  if (newAgentBtn) {
+    newAgentBtn.addEventListener("click", () => {
+      state.activeView = "agentWindow";
+      state.mobileLeftPaneOpen = false;
+      renderAll();
+    });
+  }
+
+  const agentEditorLink = document.getElementById("agent-editor-link");
+  if (agentEditorLink) {
+    agentEditorLink.addEventListener("click", () => {
+      state.activeView = "workspace";
+      renderAll();
+    });
+  }
+
+  const referralClose = document.getElementById("referral-banner-close");
+  if (referralClose) {
+    referralClose.addEventListener("click", (event) => {
+      event.stopPropagation();
+      state.referralDismissed = true;
+      renderReferralBanner();
+    });
+  }
+
+  document.getElementById("profile-view")?.addEventListener("click", (event) => {
+    if (!(event.target instanceof HTMLElement)) return;
+
+    if (event.target.closest("#profile-back-btn")) {
+      state.activeView = "workspace";
+      renderAll();
+      return;
+    }
+
+    if (event.target.closest("#profile-share-btn") || event.target.closest("#profile-edit-btn")) {
+      event.preventDefault();
+    }
+  });
 }
 
 /* ---- Init ---- */
 
+mountProfile();
+mountAgentWindow();
 bindEvents();
 startAnimatedFlow();

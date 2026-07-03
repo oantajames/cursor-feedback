@@ -55,6 +55,30 @@
             </div>
             <div class="left-section-title">Tasks</div>
             <div id="task-list" class="task-list"></div>
+
+            <footer class="left-sidebar-footer">
+              <div class="referral-banner" id="referral-banner">
+                <span class="referral-banner__icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <path d="M8 1.5L9.2 5.5H13.5L10 7.8L11.2 11.8L8 9.5L4.8 11.8L6 7.8L2.5 5.5H6.8L8 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                    <rect x="2" y="11" width="12" height="3" rx="0.5" stroke="currentColor" stroke-width="1.2"/>
+                  </svg>
+                </span>
+                <span class="referral-banner__text">Refer friends, earn up to $250</span>
+                <button type="button" class="referral-banner__close" id="referral-banner-close" aria-label="Dismiss referral banner">&times;</button>
+              </div>
+              <button type="button" class="sidebar-user" id="sidebar-user-btn" aria-label="Open profile">
+                <span class="sidebar-user__avatar" aria-hidden="true">JO</span>
+                <span class="sidebar-user__info">
+                  <span class="sidebar-user__name">James Oanta</span>
+                  <span class="sidebar-user__tier">Ultra</span>
+                </span>
+                <span class="sidebar-user__actions" aria-hidden="true">
+                  <svg class="sidebar-user__icon" viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="13" cy="8" r="1.2" fill="currentColor"/></svg>
+                  <svg class="sidebar-user__icon" viewBox="0 0 16 16"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+            </footer>
           </aside>
 
           <section class="pane pane--center">
@@ -106,6 +130,119 @@
             <article class="progress-doc is-hidden" id="right-progress-panel" aria-live="polite"></article>
           </aside>
         </div>
+
+        <section class="profile-view is-hidden" id="profile-view" aria-label="User profile"></section>
+
+        <section class="agent-window is-hidden" id="agent-window-view" aria-label="Agent window">
+          <header class="agent-chrome">
+            <div class="agent-chrome__left">
+              <div class="agent-traffic-lights" aria-hidden="true">
+                <span class="agent-traffic-lights__dot agent-traffic-lights__dot--close"></span>
+                <span class="agent-traffic-lights__dot agent-traffic-lights__dot--minimize"></span>
+                <span class="agent-traffic-lights__dot agent-traffic-lights__dot--maximize"></span>
+              </div>
+              <button type="button" class="agent-chrome__icon-btn" aria-label="Search">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </button>
+              <div class="agent-chrome__nav">
+                <button type="button" class="agent-chrome__icon-btn" aria-label="Back">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                </button>
+                <button type="button" class="agent-chrome__icon-btn" aria-label="Forward">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="agent-chrome__right">
+              <button type="button" class="agent-editor-link" id="agent-editor-link">
+                Editor Window
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L4 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              </button>
+              <button type="button" class="agent-chrome__icon-btn" aria-label="More options">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="13" cy="8" r="1.2" fill="currentColor"/></svg>
+              </button>
+              <button type="button" class="agent-chrome__icon-btn" aria-label="Window layout">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="agent-window__body">
+            <aside class="agent-sidebar">
+              <nav class="agent-nav" aria-label="Agent navigation">
+                <button type="button" class="agent-nav-item agent-nav-item--active">
+                  <span class="agent-nav-item__label">New Agent</span>
+                  <span class="agent-nav-item__shortcut">⌘N</span>
+                </button>
+                <button type="button" class="agent-nav-item">
+                  <span class="agent-nav-item__label">Automations</span>
+                  <span class="agent-nav-item__badge">New</span>
+                </button>
+                <button type="button" class="agent-nav-item">
+                  <span class="agent-nav-item__label">Customize</span>
+                </button>
+              </nav>
+
+              <div class="agent-section-title">Repositories</div>
+              <div class="agent-repo-list" id="agent-repo-list"></div>
+
+              <footer class="agent-sidebar-footer">
+                <div class="referral-banner agent-referral-banner">
+                  <span class="referral-banner__icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <path d="M8 1.5L9.2 5.5H13.5L10 7.8L11.2 11.8L8 9.5L4.8 11.8L6 7.8L2.5 5.5H6.8L8 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                      <rect x="2" y="11" width="12" height="3" rx="0.5" stroke="currentColor" stroke-width="1.2"/>
+                    </svg>
+                  </span>
+                  <span class="referral-banner__text">Refer friends, earn up to $250</span>
+                </div>
+                <div class="agent-user-row">
+                  <span class="agent-user-row__avatar" aria-hidden="true">JO</span>
+                  <span class="agent-user-row__info">
+                    <span class="agent-user-row__name">James Oanta</span>
+                    <span class="agent-user-row__tier">Ultra Plan</span>
+                  </span>
+                  <button type="button" class="agent-update-btn">Update</button>
+                  <button type="button" class="agent-chrome__icon-btn agent-user-row__icon" aria-label="Filter">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  </button>
+                  <button type="button" class="agent-chrome__icon-btn agent-user-row__icon" aria-label="Settings">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8 1.5v1.2M8 13.3v1.2M1.5 8h1.2M13.3 8h1.2M3.4 3.4l.85.85M11.75 11.75l.85.85M3.4 12.6l.85-.85M11.75 4.25l.85-.85" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </footer>
+            </aside>
+
+            <main class="agent-main">
+              <div class="agent-main__center">
+                <div class="agent-composer">
+                  <div class="agent-composer__chips">
+                    <button type="button" class="agent-context-chip">Cafe Cursor <span aria-hidden="true">⌄</span></button>
+                    <button type="button" class="agent-context-chip">main <span aria-hidden="true">⌄</span></button>
+                    <button type="button" class="agent-context-chip">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                      Local <span aria-hidden="true">⌄</span>
+                    </button>
+                  </div>
+                  <textarea class="agent-composer__input" rows="3" placeholder="Plan, Build, / for skills, @ for context" aria-label="Agent prompt"></textarea>
+                  <div class="agent-composer__footer">
+                    <div class="agent-composer__actions">
+                      <button type="button" class="agent-composer__add" aria-label="Add attachment">+</button>
+                      <button type="button" class="agent-model-chip">Opus 4.8 1M High <span aria-hidden="true">⌄</span></button>
+                    </div>
+                    <button type="button" class="agent-composer__mic" aria-label="Voice input">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="7" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M4 8a4 4 0 0 0 8 0M8 12v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <button type="button" class="agent-tab-hint">Plan New Idea <span class="agent-tab-hint__key">⇧Tab</span></button>
+              </div>
+              <p class="agent-automate-note">
+                Use <span class="inline-chip">/automate</span> to create Cursor Automations without leaving your agent chat
+              </p>
+            </main>
+          </div>
+        </section>
       </section>
     </main>
 
@@ -139,6 +276,80 @@
       <p id="plan-returning-users"></p>
       <hr class="plan-divider" />
       <div id="plan-phase-sections"></div>
+    </template>
+
+    <template id="profile-view-template">
+      <div class="profile-view__inner">
+        <button type="button" class="profile-back" id="profile-back-btn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          Back to Agents
+        </button>
+
+        <div class="profile-layout">
+          <aside class="profile-meta">
+            <p class="profile-meta__joined" id="profile-joined"></p>
+            <ul class="profile-social" id="profile-social"></ul>
+            <span class="profile-ambassador plan-chip" id="profile-ambassador">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M7 3.5a3.5 3.5 0 1 0 0 7" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+              Cursor Ambassador
+            </span>
+          </aside>
+
+          <div class="profile-main">
+            <header class="profile-header">
+              <div class="profile-header__identity">
+                <span class="profile-header__avatar" id="profile-avatar" aria-hidden="true">JO</span>
+                <div>
+                  <h1 class="profile-header__name" id="profile-name"></h1>
+                  <p class="profile-header__handle" id="profile-handle"></p>
+                </div>
+              </div>
+              <div class="profile-header__actions">
+                <button type="button" class="profile-action-btn" id="profile-share-btn">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5L9.5 6.5M9 2.5h4v4M7 2.5H3.5A1 1 0 0 0 2.5 3.5v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Share
+                </button>
+                <button type="button" class="profile-action-btn" id="profile-edit-btn">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg>
+                  Edit
+                </button>
+              </div>
+            </header>
+
+            <div class="profile-stats" id="profile-stats"></div>
+
+            <div class="profile-heatmap-wrap">
+              <div class="profile-heatmap" id="profile-heatmap" aria-label="Activity heatmap"></div>
+            </div>
+
+            <section class="profile-section">
+              <h2 class="profile-section-label">Models</h2>
+              <div class="profile-models" id="profile-models"></div>
+            </section>
+
+            <section class="profile-section">
+              <h2 class="profile-section-label">Tokens</h2>
+              <p class="profile-metric" id="profile-tokens-total"></p>
+              <div class="profile-chart profile-chart--line" id="profile-tokens-chart" aria-hidden="true"></div>
+              <div class="profile-chart-axis">
+                <span>May 18</span>
+                <span>Today</span>
+              </div>
+            </section>
+
+            <section class="profile-section">
+              <h2 class="profile-section-label">Agents</h2>
+              <p class="profile-metric" id="profile-agents-total"></p>
+              <div class="profile-legend" id="profile-agents-legend"></div>
+              <div class="profile-chart profile-chart--bars" id="profile-agents-chart" aria-hidden="true"></div>
+              <div class="profile-chart-axis">
+                <span>May 18</span>
+                <span>Today</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
     </template>
 
     <template id="right-progress-template">
