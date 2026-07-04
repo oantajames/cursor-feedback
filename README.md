@@ -28,6 +28,7 @@ The goal is to reduce "black box" behavior during long runs and improve confiden
 - HTML
 - CSS
 - Vanilla JavaScript
+- Next.js + Tailwind (design system in `/web`)
 - Vercel (deployment and analytics)
 
 ## Run Locally
@@ -41,6 +42,26 @@ python3 -m http.server 4173
 Then open:
 
 `http://127.0.0.1:4173`
+
+## Web App (Design System)
+
+The Next.js app in `/web` contains the Tailwind design system extracted from the prototype.
+
+```bash
+npm install
+npm run dev:web
+```
+
+Then open:
+
+- `http://localhost:3000` — landing page
+- `http://localhost:3000/design-system` — component showcase
+
+Build for production:
+
+```bash
+npm run build:web
+```
 
 ## Deploy
 
@@ -56,6 +77,7 @@ npx vercel deploy --prebuilt --prod
 - `index.html`: App shell, templates, and static markup.
 - `styles.css`: Theme, component styling, responsive/mobile behavior.
 - `app.js`: State machine, rendering, animations, and interaction logic.
+- `web/`: Next.js app with Tailwind tokens and UI components.
 
 ## Security and Sensitive Data
 

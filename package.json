@@ -1,18 +1,21 @@
 {
   "name": "cursor-feedback",
   "version": "1.0.0",
-  "description": "",
-  "main": "app.js",
+  "private": true,
+  "description": "Cursor Feedback prototype and Next.js design system",
+  "workspaces": [
+    "web"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev:web": "npm run dev -w web",
+    "build:web": "npm run build -w web",
+    "lint:web": "npm run lint -w web"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@vercel/analytics": "^1.6.1"
   },
   "devDependencies": {
     "vercel": "^50.17.1"
-  }
+  },
+  "license": "ISC"
 }

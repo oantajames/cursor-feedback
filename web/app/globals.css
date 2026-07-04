@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0a0a;
+  --panel: #0d0d0d;
+  --panel-elev: #141414;
+  --panel-editor: #111111;
+  --panel-card: #161616;
+  --border: #262626;
+  --border-soft: #1f1f1f;
+  --text: #ececec;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --primary: #f54e00;
+  --primary-rgb: 245, 78, 0;
+  --primary-strong: #ff7b40;
+  --grind-orange: #c08532;
+  --grind-orange-rgb: 192, 133, 50;
+  --grind-orange-strong: #e0b067;
+  --positive: #67ba72;
+  --negative: #c66b6b;
+  --center-content-max: 980px;
+  --chat-bubble-max: 720px;
+  --scrollbar-track: #111111;
+  --scrollbar-thumb: #3f3f3f;
+  --scrollbar-thumb-hover: #525252;
+  --agents-window-pill: #89a5c0;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface-panel: var(--panel);
+  --color-surface-elevated: var(--panel-elev);
+  --color-surface-editor: var(--panel-editor);
+  --color-surface-card: var(--panel-card);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-muted: var(--text-muted);
+  --color-dim: var(--text-dim);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-accent-grind: var(--grind-orange);
+  --color-accent-grind-strong: var(--grind-orange-strong);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-agents-pill: var(--agents-window-pill);
+  --font-sans: var(--font-inter);
+  --max-width-content: var(--center-content-max);
+  --max-width-chat-bubble: var(--chat-bubble-max);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
