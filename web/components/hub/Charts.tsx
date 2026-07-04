@@ -1,4 +1,3 @@
-import { CHART_POINTS } from "@/lib/hub/charts"
 import { cn } from "@/lib/cn"
 
 interface AreaChartProps {

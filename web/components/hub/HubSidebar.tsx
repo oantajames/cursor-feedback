@@ -68,8 +68,7 @@ const filterByRole = (items: NavItem[], role: string) => {
 }
 
 export const HubSidebar = () => {
-  const pathname = usePathname()
-  const { session, currentMember, logout, resetDemoData, isAmbassador, isTeamOrLead, isCommunityLead } = useHub()
+  const { session, currentMember, logout, resetDemoData, isAmbassador } = useHub()
   const role = session?.role ?? "visitor"
 
   const youItems = filterByRole(youNav, role).map((item) => {

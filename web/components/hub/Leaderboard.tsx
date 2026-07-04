@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { DotPattern } from "./DotPattern"
 import { MemberAvatar } from "./MemberAvatar"
 import type { Member } from "@/lib/hub/types"
 import { cn } from "@/lib/cn"

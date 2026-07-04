@@ -8,12 +8,20 @@ export default function Home() {
         Next.js app foundation with a Tailwind design system extracted from the
         vanilla prototype.
       </p>
-      <Link
-        href="/design-system"
-        className="rounded-full border border-primary/50 bg-primary/15 px-4 py-2 text-sm text-primary-strong transition-colors hover:bg-primary/25"
-      >
-        Open design system
-      </Link>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href="/login"
+          className="rounded-full border border-primary/50 bg-primary/15 px-4 py-2 text-sm text-primary-strong transition-colors hover:bg-primary/25"
+        >
+          Community Hub
+        </Link>
+        <Link
+          href="/design-system"
+          className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-muted transition-colors hover:text-foreground"
+        >
+          Design system
+        </Link>
+      </div>
     </main>
   );
 }

@@ -1,6 +1,5 @@
 "use client"
 
-import { Chip } from "@/components/ui"
 import { cn } from "@/lib/cn"
 import { regions } from "@/lib/hub/mock-data"
 import type { EventType } from "@/lib/hub/types"

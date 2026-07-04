@@ -102,8 +102,11 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    setPersisted(loadState())
-    setHydrated(true)
+    const stored = loadState()
+    queueMicrotask(() => {
+      setPersisted(stored)
+      setHydrated(true)
+    })
   }, [])
 
   useEffect(() => {
@@ -160,7 +163,7 @@ export const HubProvider = ({ children }: { children: ReactNode }) => {
         submissions: [...prev.submissions, submission],
       }))
     },
-    [persisted.session?.memberId]
+    [persisted.session]
   )
 
   const approveSubmission = useCallback((id: string, note?: string) => {
